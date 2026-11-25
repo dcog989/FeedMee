@@ -42,5 +42,8 @@ tauri-build = { version = "2.7.6", features = [] }
 gtk = "0.18"
 
 [profile.release]
+opt-level = 3
 strip = true
 lto = "thin"
+panic = "abort"
+codegen-units = 1
