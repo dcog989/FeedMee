@@ -350,13 +350,13 @@ function onInputKeydown(e: KeyboardEvent) {
   width: 28px;
 }
 
-.add-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
-}
-
 .add-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.add-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
 }
 
 .loading-text,

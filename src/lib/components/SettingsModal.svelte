@@ -405,13 +405,13 @@ function vacuum() {
   font-size: 0.8rem;
 }
 
-.storage-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
-}
-
 .storage-btn:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.storage-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
 }
 
 select {
