@@ -1,10 +1,75 @@
+# ---------------------------------------------------------------------
+# Project Specific
+# ---------------------------------------------------------------------
+
 .assets/
+
+# scaffold:begin
+# ---------------------------------------------------------------------
+# Generic
+# ---------------------------------------------------------------------
+
+*.bak
+*.log
+*.swp
+*~
 .docs/
+.DS_Store
+Thumbs.db
+
+# Dependencies
+/vendor/
+node_modules/
+
+# Build artifacts
+*.dll
+*.exe
+.pkg/
+/bin/
+build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+compile_commands.json
+dist/
+obj/
+out/
+src-tauri/gen/schemas/
+target/
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+.coverage
+.coverage.*
+cobertura.xml
+coverage.xml
+coverage/
+htmlcov/
+lcov.info
+tarpaulin-report.html
+
+# Environment
+!.env.example
 .env
 .env.*
-.pkg/
+
+# Python
+*.egg-info/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+__pycache__/
+venv/
+
+# Node
+*.tsbuildinfo
 .svelte-kit/
-build/
-node_modules/
-src-tauri/gen/
-src-tauri/target/
+.vite/
+vite.config.*.timestamp-*
+# scaffold:end
