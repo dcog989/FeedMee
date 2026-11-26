@@ -63,15 +63,15 @@ function requestThumbnail(article: Article) {
   const cacheKey = thumbnailCacheKey(article.image_url, article.url, size);
   if (thumbnailCache.has(cacheKey) || thumbnailPending.has(cacheKey) || thumbnailFailed.has(cacheKey)) return;
   thumbnailPending.add(cacheKey);
-  enqueueThumbnail(cacheKey, article.image_url, size);
+  enqueueThumbnail(cacheKey, article.image_url, article.url, size);
 }
 
-function enqueueThumbnail(cacheKey: string, imageUrl: string, size: number) {
+function enqueueThumbnail(cacheKey: string, imageUrl: string, articleUrl: string, size: number) {
   const epoch = articleStore.thumbnailEpoch;
   const run = async () => {
     thumbnailLoadsInFlight += 1;
     try {
-      const path = await invoke<string>("get_thumbnail", { imageUrl, size });
+      const path = await invoke<string>("get_thumbnail", { imageUrl, articleUrl, size });
       // The cache may have been cleared while this was in flight.
       if (epoch === articleStore.thumbnailEpoch) thumbnailCache.set(cacheKey, convertFileSrc(path));
     } catch {

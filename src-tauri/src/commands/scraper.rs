@@ -35,26 +35,125 @@ pub fn scrape_og_image_from_html(html: &str, page_url: &str) -> Option<String> {
     }
 }
 
-pub async fn scrape_og_image(client: &reqwest::Client, article_url: &str) -> Option<String> {
-    if !crate::net::is_public_url(article_url) {
+const PAGE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+
+async fn fetch_page_html(client: &reqwest::Client, page_url: &str) -> Option<String> {
+    if !crate::net::is_public_url(page_url) {
         return None;
     }
 
-    let response = client
-        .get(article_url)
-        .timeout(std::time::Duration::from_secs(15))
-        .send()
-        .await
-        .ok()?;
+    let response = client.get(page_url).timeout(PAGE_TIMEOUT).send().await.ok()?;
     let charset = crate::connectors::response_charset(&response);
     let bytes = crate::connectors::read_body(response).await.ok()?;
-    let html = crate::connectors::decode_html(&bytes, charset.as_deref());
+    Some(crate::connectors::decode_html(&bytes, charset.as_deref()))
+}
+
+pub async fn scrape_og_image(client: &reqwest::Client, article_url: &str) -> Option<String> {
+    let html = fetch_page_html(client, article_url).await?;
     let page_url = article_url.to_string();
 
     tauri::async_runtime::spawn_blocking(move || scrape_og_image_from_html(&html, &page_url))
         .await
         .ok()
         .flatten()
+}
+
+/// Finds a smaller variant of `image_url` advertised by the article page, so a
+/// thumbnail never downloads the full-resolution original.
+pub async fn scrape_image_variant(
+    client: &reqwest::Client,
+    page_url: &str,
+    image_url: &str,
+    max_width: u32,
+) -> Option<String> {
+    let html = fetch_page_html(client, page_url).await?;
+    let page_url = page_url.to_string();
+    let image_url = image_url.to_string();
+
+    tauri::async_runtime::spawn_blocking(move || {
+        scrape_image_variant_from_html(&html, &page_url, &image_url, max_width)
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
+fn same_image(a: &Url, b: &Url) -> bool {
+    a.host_str() == b.host_str() && a.path() == b.path()
+}
+
+/// Picks the widest `srcset` candidate of the same image that is at most
+/// `max_width`, else the narrowest one available. Candidates are matched by
+/// path, so query variants such as `?resize=300,200` count as the same image;
+/// path-based variants (`-300x200.jpg`) are not detected.
+pub fn scrape_image_variant_from_html(html: &str, page_url: &str, image_url: &str, max_width: u32) -> Option<String> {
+    let base = Url::parse(page_url).ok()?;
+    let target = Url::parse(image_url).ok()?;
+    let selector = Selector::parse("img[srcset], source[srcset]").ok()?;
+    let document = Html::parse_document(html);
+
+    let mut fitting: Option<(u32, String)> = None;
+    let mut narrowest: Option<(u32, String)> = None;
+
+    for el in document.select(&selector) {
+        let Some(srcset) = el.value().attr("srcset") else {
+            continue;
+        };
+        for (raw, width) in parse_srcset(srcset) {
+            let Some(width) = width else {
+                continue;
+            };
+            let Ok(url) = base.join(raw) else {
+                continue;
+            };
+            if !matches!(url.scheme(), "http" | "https") || !same_image(&url, &target) {
+                continue;
+            }
+            let url = url.to_string();
+            if width <= max_width && fitting.as_ref().is_none_or(|(best, _)| width > *best) {
+                fitting = Some((width, url.clone()));
+            }
+            if narrowest.as_ref().is_none_or(|(best, _)| width < *best) {
+                narrowest = Some((width, url));
+            }
+        }
+    }
+
+    fitting.or(narrowest).map(|(_, url)| url)
+}
+
+/// Splits a `srcset` the way HTML does: the URL runs to the next whitespace and
+/// may contain commas (`?resize=300,200`), while a comma after the descriptors
+/// separates candidates.
+fn parse_srcset(srcset: &str) -> Vec<(&str, Option<u32>)> {
+    let mut candidates = Vec::new();
+    let mut rest = srcset;
+
+    loop {
+        rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ',');
+        if rest.is_empty() {
+            break;
+        }
+
+        let url_end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+        let url = &rest[..url_end];
+        rest = &rest[url_end..];
+
+        // A trailing comma ends a descriptor-less candidate.
+        if url.ends_with(',') {
+            candidates.push((url.trim_end_matches(','), None));
+            continue;
+        }
+
+        let descriptors_end = rest.find(',').unwrap_or(rest.len());
+        let width = rest[..descriptors_end]
+            .split_whitespace()
+            .find_map(|descriptor| descriptor.strip_suffix('w')?.parse::<u32>().ok());
+        candidates.push((url, width));
+        rest = &rest[descriptors_end..];
+    }
+
+    candidates
 }
 
 /// Stable 64-bit FNV-1a key, used for placeholder ids and cache file names.
@@ -309,7 +408,9 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::{MAX_PAGE_ARTICLES, scrape_articles_from_page, scrape_og_image_from_html};
+    use super::{
+        MAX_PAGE_ARTICLES, scrape_articles_from_page, scrape_image_variant_from_html, scrape_og_image_from_html,
+    };
 
     #[test]
     fn resolves_relative_og_image() {
@@ -360,5 +461,47 @@ mod tests {
         let articles = scrape_articles_from_page(&html, "https://example.com/");
 
         assert_eq!(articles.len(), MAX_PAGE_ARTICLES);
+    }
+
+    #[test]
+    fn picks_a_smaller_srcset_variant_of_the_same_image() {
+        let html = r#"<html><body>
+            <img src="https://example.com/uploads/photo.jpg"
+                 srcset="https://example.com/uploads/photo.jpg 8256w, https://example.com/uploads/photo.jpg?resize=300,200 300w, https://example.com/uploads/photo.jpg?resize=1024,683 1024w">
+            <img src="https://example.com/other.jpg"
+                 srcset="https://example.com/other.jpg?resize=300,200 300w">
+        </body></html>"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(
+                html,
+                "https://example.com/post/1",
+                "https://example.com/uploads/photo.jpg",
+                400,
+            )
+            .as_deref(),
+            Some("https://example.com/uploads/photo.jpg?resize=300,200")
+        );
+    }
+
+    #[test]
+    fn uses_the_narrowest_variant_when_all_exceed_the_width_cap() {
+        let html = r#"<img src="/a.jpg" srcset="/a.jpg?w=900 900w, /a.jpg?w=600 600w">"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(html, "https://example.com/post/1", "https://example.com/a.jpg", 400,)
+                .as_deref(),
+            Some("https://example.com/a.jpg?w=600")
+        );
+    }
+
+    #[test]
+    fn ignores_variants_of_a_different_image() {
+        let html = r#"<img src="/a.jpg" srcset="/b.jpg?w=300 300w">"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(html, "https://example.com/post/1", "https://example.com/a.jpg", 400,),
+            None
+        );
     }
 }

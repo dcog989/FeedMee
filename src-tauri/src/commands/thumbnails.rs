@@ -9,18 +9,23 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use tauri::State;
 use webp::Encoder;
 
-use super::scraper::short_hash;
+use super::scraper::{scrape_image_variant, short_hash};
 
-/// Sources above this are skipped, not downloaded: some sites publish only the
-/// full-resolution original (NASA's are 100 MB+), which a feed list must not
-/// fetch per tile. Those articles keep the placeholder icon.
-const MAX_IMAGE_BYTES: usize = 10_000_000;
-/// A feed image bigger than this is not a thumbnail source; refuse it before
-/// decoding, so a compressed image cannot expand into gigabytes of pixels.
-const MAX_IMAGE_DIMENSION: u32 = 8192;
-/// Must cover the worst case the dimension guard admits, or a valid high-res
-/// photo is rejected before it can be resized down to a thumbnail.
-const MAX_IMAGE_ALLOC_BYTES: u64 = MAX_IMAGE_DIMENSION as u64 * MAX_IMAGE_DIMENSION as u64 * 4;
+/// A thumbnail never downloads more than this from the original image; bigger
+/// sources are resolved to a page-advertised variant instead. Some sites
+/// publish only the original (NASA's are 100 MB+ or, for the ISS photos,
+/// 6.8 MB), which a feed list must not fetch per tile.
+const MAX_THUMBNAIL_SOURCE_BYTES: u64 = 2_000_000;
+/// The variant only has to fill a thumbnail (at most 256 px, twice that on a
+/// HiDPI screen), so ask for nothing wider than this.
+const THUMBNAIL_VARIANT_MAX_WIDTH: u32 = 400;
+/// Decoder guard against decompression bombs: images wider or taller than
+/// this are refused before decoding. Real camera photos fit (a 45 MP photo is
+/// 8256x5504), so only absurd canvases are rejected here.
+const MAX_IMAGE_DIMENSION: u32 = 16384;
+/// Bounds the decoded pixels: a 45 MP photo (~136 MB as RGB8) passes and is
+/// resized down, a 16384x16384 source is refused before it allocates 800 MB.
+const MAX_IMAGE_ALLOC_BYTES: u64 = 256 * 1024 * 1024;
 const THUMBNAIL_QUALITY: f32 = 50.0;
 
 /// Distinguishes concurrent cache writes to the same key.
@@ -94,8 +99,64 @@ async fn touch_thumbnail(path: PathBuf) {
     .await;
 }
 
+/// Downloads at most `max_bytes`, returning `None` for a bigger source. The
+/// content length is checked before reading, so an oversized body is dropped
+/// instead of transferred.
+async fn download_capped(client: &reqwest::Client, url: &str, max_bytes: u64) -> Result<Option<Vec<u8>>, String> {
+    let mut response = client
+        .get(url)
+        .send()
+        .await
+        .map_err(|e| format!("Failed to download image: {}", e))?;
+    if !response.status().is_success() {
+        return Err(format!("Image request failed: HTTP {}", response.status()));
+    }
+    if response.content_length().is_some_and(|len| len > max_bytes) {
+        return Ok(None);
+    }
+
+    let mut bytes: Vec<u8> = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        if bytes.len() as u64 + chunk.len() as u64 > max_bytes {
+            return Ok(None);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(Some(bytes))
+}
+
+async fn download_thumbnail_source(
+    client: &reqwest::Client,
+    image_url: &str,
+    article_url: Option<&str>,
+) -> Result<Vec<u8>, String> {
+    if let Some(bytes) = download_capped(client, image_url, MAX_THUMBNAIL_SOURCE_BYTES).await? {
+        return Ok(bytes);
+    }
+
+    // Too big for a thumbnail: use the smaller variant the article page offers.
+    let article_url = article_url
+        .filter(|url| crate::net::is_public_url(url))
+        .ok_or_else(|| "Image too large for a thumbnail".to_string())?;
+    let variant = scrape_image_variant(client, article_url, image_url, THUMBNAIL_VARIANT_MAX_WIDTH)
+        .await
+        .ok_or_else(|| "Image too large and no smaller variant found".to_string())?;
+    if !crate::net::is_public_url(&variant) {
+        return Err("Image variant is not a public address".to_string());
+    }
+
+    download_capped(client, &variant, MAX_THUMBNAIL_SOURCE_BYTES)
+        .await?
+        .ok_or_else(|| "Image variant too large for a thumbnail".to_string())
+}
+
 #[tauri::command]
-pub async fn get_thumbnail(image_url: String, size: u32, state: State<'_, AppState>) -> Result<String, String> {
+pub async fn get_thumbnail(
+    image_url: String,
+    article_url: Option<String>,
+    size: u32,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
     let size = size.clamp(16, 256);
     let client = state.http_client.clone();
 
@@ -112,26 +173,7 @@ pub async fn get_thumbnail(image_url: String, size: u32, state: State<'_, AppSta
         return Err("Thumbnail URL is not a public address".to_string());
     }
 
-    let mut response = client
-        .get(&image_url)
-        .send()
-        .await
-        .map_err(|e| format!("Failed to download thumbnail: {}", e))?;
-
-    if response
-        .content_length()
-        .is_some_and(|len| len > MAX_IMAGE_BYTES as u64)
-    {
-        return Err(format!("Image too large (>{}MB)", MAX_IMAGE_BYTES / 1_000_000));
-    }
-
-    let mut bytes: Vec<u8> = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
-        if bytes.len() + chunk.len() > MAX_IMAGE_BYTES {
-            return Err(format!("Image too large (>{}MB)", MAX_IMAGE_BYTES / 1_000_000));
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+    let bytes = download_thumbnail_source(&client, &image_url, article_url.as_deref()).await?;
 
     let write_path = cache_path.clone();
     tauri::async_runtime::spawn_blocking(move || {
