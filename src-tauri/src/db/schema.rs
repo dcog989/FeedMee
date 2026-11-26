@@ -10,7 +10,11 @@ pub const SAVED_FEED_ID: i64 = 0;
 
 /// Schema batches in application order. `PRAGMA user_version` records how many
 /// have run, so existing batches must never be edited — append a new one.
-const MIGRATIONS: &[&str] = &[BASELINE_SCHEMA, UNIQUE_TAG_NAMES];
+pub(crate) const MIGRATIONS: &[&str] = &[BASELINE_SCHEMA, UNIQUE_TAG_NAMES, FEED_ICON_URL];
+
+/// Sites increasingly serve a blank `/favicon.ico` and declare the real icon in
+/// the page, so the resolved icon URL is stored with the feed.
+const FEED_ICON_URL: &str = "ALTER TABLE feeds ADD COLUMN icon_url TEXT NOT NULL DEFAULT '';";
 
 /// Tag names are compared case-insensitively everywhere. Older files could hold
 /// "News" and "news"; fold duplicates onto the oldest row before enforcing it.

@@ -33,6 +33,8 @@ pub struct Feed {
     pub feed_type: String,
     pub display_url: String,
     pub source_id: String,
+    /// Icon URL declared by the feed's site; empty until resolved.
+    pub icon_url: String,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -81,6 +83,7 @@ mod tests {
             feed_type: "bluesky".to_string(),
             display_url: "bsky:did:plc:abc".to_string(),
             source_id: "did:plc:abc".to_string(),
+            icon_url: String::new(),
         }
     }
 

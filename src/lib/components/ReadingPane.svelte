@@ -28,11 +28,12 @@ let byline = $derived.by(() => {
   return [getFeedDomain(article.feed_id), article.author].filter(Boolean).join(", ");
 });
 
-let faviconUrl = $derived.by(() => {
+let faviconFeed = $derived.by(() => {
   const article = articleStore.selectedArticle;
-  if (!article) return "";
-  return findFeed(appState.folders, article.feed_id)?.display_url || article.url;
+  return article ? findFeed(appState.folders, article.feed_id) : undefined;
 });
+let faviconUrl = $derived(faviconFeed?.display_url || articleStore.selectedArticle?.url || "");
+let faviconSrc = $derived(faviconFeed?.icon_url || getFavicon(faviconUrl));
 
 $effect(() => {
   if (articleStore.selectedArticle) {
@@ -117,7 +118,7 @@ function getFeedDomain(feedId: number): string {
             {#if faviconUrl}
               <img
                 class="article-favicon"
-                src={getFavicon(faviconUrl)}
+                src={faviconSrc}
                 data-fallback={getFaviconFallback(faviconUrl)}
                 alt=""
                 loading="lazy"

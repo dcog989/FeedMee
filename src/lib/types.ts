@@ -14,6 +14,7 @@ export interface Feed {
   source_type: string;
   display_url: string;
   source_id: string;
+  icon_url: string;
 }
 
 export interface Article {

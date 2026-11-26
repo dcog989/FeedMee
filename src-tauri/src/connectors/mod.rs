@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 
 use async_trait::async_trait;
 
-use crate::{AppState, models::Article};
+use crate::{AppState, db, models::Article};
 
 /// A single HTTP download of a feed/page, shared between connectors during
 /// discovery so the original URL is only fetched once.
@@ -84,6 +84,37 @@ async fn fetch_page(client: &reqwest::Client, url: &str) -> Option<FetchedPage> 
         final_url,
         charset,
     })
+}
+
+/// Resolves the icon the feed's site declares in its HTML and stores it, so the
+/// sidebar does not have to guess `/favicon.ico` (some sites serve a blank one).
+/// A guessed icon is stored too, so a site without a declared icon is only
+/// fetched once.
+pub(crate) async fn fill_feed_icon(state: &AppState, feed_id: i64, feed_url: &str) {
+    let Ok(mut page_url) = url::Url::parse(feed_url) else {
+        return;
+    };
+    if !matches!(page_url.scheme(), "http" | "https") {
+        return;
+    }
+    page_url.set_path("/");
+    page_url.set_query(None);
+    page_url.set_fragment(None);
+
+    let guessed = || format!("{}/favicon.ico", page_url.origin().ascii_serialization());
+    let icon = match fetch_page(&state.http_client, page_url.as_str()).await {
+        Some(page) => {
+            let html = decode_html(&page.bytes, page.charset.as_deref());
+            crate::commands::scraper::scrape_icon_from_html(&html, page.final_url.as_str())
+                .unwrap_or_else(|| format!("{}/favicon.ico", page.final_url.origin().ascii_serialization()))
+        },
+        None => guessed(),
+    };
+
+    let conn = state.db.lock().unwrap();
+    if let Err(e) = db::set_feed_icon(&conn, feed_id, &icon) {
+        log::error!("Failed to store icon for feed {}: {}", feed_id, e);
+    }
 }
 
 #[async_trait]

@@ -24,7 +24,7 @@ const UNREAD_ARTICLES: &str = "is_read = 0 AND is_saved = 0 \
 fn feed_select() -> String {
     format!(
         "SELECT f.id, f.name, f.url, f.folder_id, f.has_error, f.feed_type, \
-         COALESCE(uc.unread_count, 0) AS unread_count, f.error_count \
+         COALESCE(uc.unread_count, 0) AS unread_count, f.error_count, f.icon_url \
          FROM feeds f \
          LEFT JOIN ( \
              SELECT feed_id, COUNT(*) AS unread_count FROM articles \
@@ -50,6 +50,7 @@ fn map_feed_row(r: &rusqlite::Row) -> rusqlite::Result<Feed> {
         error_count: r.get(7)?,
         display_url,
         source_id,
+        icon_url: r.get(8).unwrap_or_default(),
     })
 }
 
@@ -157,6 +158,14 @@ pub fn create_feed(conn: &Connection, name: &str, url: &str, folder_id: Option<i
         params![name, url, fid, feed_type],
     )?;
     Ok(conn.last_insert_rowid())
+}
+
+pub fn set_feed_icon(conn: &Connection, feed_id: i64, icon_url: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE feeds SET icon_url = ?1 WHERE id = ?2",
+        params![icon_url, feed_id],
+    )?;
+    Ok(())
 }
 
 pub fn record_refresh_success(conn: &Connection, feed_id: i64) -> Result<()> {

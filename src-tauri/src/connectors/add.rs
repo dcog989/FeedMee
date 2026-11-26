@@ -44,5 +44,7 @@ pub(crate) async fn add_feed_with_articles(
         let _ = db::set_bluesky_cursor(&conn, feed_id, &cursor);
     }
 
+    super::fill_feed_icon(state, feed_id, feed_url).await;
+
     Ok(feed_id)
 }

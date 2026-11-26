@@ -49,13 +49,29 @@ describe("refreshAllFeeds", () => {
     expect(state.folders[0].feeds[0].unread_count).toBe(3);
   });
 
-  it("does nothing when every feed is fresh", async () => {
-    const { state, refresher } = makeHarness(undefined, [1, 2]);
+  it("does nothing when every feed is fresh and has an icon", async () => {
+    const folders = [
+      makeFolder(1, [
+        makeFeed(1, { icon_url: "https://example.com/icon.png" }),
+        makeFeed(2, { icon_url: "https://example.com/icon.png" }),
+      ]),
+    ];
+    const { state, refresher } = makeHarness(folders, [1, 2]);
 
     await refresher.refreshAllFeeds();
 
     expect(invoke).not.toHaveBeenCalled();
     expect(state.isRefreshingFeeds).toBe(false);
+  });
+
+  it("refreshes a fresh feed once to resolve a missing icon", async () => {
+    invoke.mockResolvedValue(0);
+    const { refresher } = makeHarness([makeFolder(1, [makeFeed(1)])], [1]);
+
+    await refresher.refreshAllFeeds();
+
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledWith("refresh_feed", { feedId: 1 });
   });
 
   it("keeps the updating set clean when one feed fails", async () => {

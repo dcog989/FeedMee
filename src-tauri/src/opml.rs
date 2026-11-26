@@ -62,6 +62,7 @@ mod tests {
             feed_type: feed_type.to_string(),
             display_url: url.to_string(),
             source_id: url.to_string(),
+            icon_url: String::new(),
         }
     }
 

@@ -49,11 +49,25 @@ export function createFeedRefresher(state: RefreshStore) {
       isFeedUpdating: state.isFeedUpdating,
       failureLimit: FEED_FAILURE_LIMIT,
     });
-    if (staleFeeds.length === 0) return;
+    // A feed with no stored icon needs one refresh to resolve it, even when its
+    // articles are still fresh, or the sidebar keeps showing a blank favicon.
+    const staleIds = new Set(staleFeeds.map((feed) => feed.id));
+    const iconlessFeeds = state.folders
+      .flatMap((folder) => folder.feeds)
+      .filter(
+        (feed) =>
+          !feed.icon_url &&
+          feed.source_type !== "bluesky" &&
+          feed.error_count < FEED_FAILURE_LIMIT &&
+          !state.isFeedUpdating(feed.id) &&
+          !staleIds.has(feed.id),
+      );
+    const feedsToRefresh = [...staleFeeds, ...iconlessFeeds];
+    if (feedsToRefresh.length === 0) return;
 
     state.isRefreshingFeeds = true;
 
-    state.updatingFeedIds = withAdded(state.updatingFeedIds, ...staleFeeds.map((f) => f.id));
+    state.updatingFeedIds = withAdded(state.updatingFeedIds, ...feedsToRefresh.map((f) => f.id));
 
     // Identify the currently viewed folder/feed so its list can be published as
     // soon as its own feeds finish, instead of waiting for the whole batch.
@@ -62,7 +76,7 @@ export function createFeedRefresher(state: RefreshStore) {
       selectedFeedId: state.selectedFeedId,
     });
 
-    let visibleRemaining = staleFeeds.filter((f) => visibleFeedIds.has(f.id)).length;
+    let visibleRemaining = feedsToRefresh.filter((f) => visibleFeedIds.has(f.id)).length;
     let resolveVisible: (() => void) | null = null;
     const publishVisible = visibleRemaining > 0;
     const visibleDone = publishVisible
@@ -74,7 +88,7 @@ export function createFeedRefresher(state: RefreshStore) {
     try {
       await Promise.all([
         runWithConcurrency(
-          staleFeeds,
+          feedsToRefresh,
           async (feed) => {
             await performSingleFeedRefresh(feed.id);
             if (visibleRemaining > 0 && visibleFeedIds.has(feed.id) && --visibleRemaining === 0) {

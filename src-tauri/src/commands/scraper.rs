@@ -58,6 +58,38 @@ pub async fn scrape_og_image(client: &reqwest::Client, article_url: &str) -> Opt
         .flatten()
 }
 
+/// Resolves the icon the page declares, preferring `<link rel="icon">` over
+/// `apple-touch-icon`. Many sites serve a blank `/favicon.ico`, so the declared
+/// icon is the only reliable source.
+pub fn scrape_icon_from_html(html: &str, page_url: &str) -> Option<String> {
+    let base = Url::parse(page_url).ok()?;
+    let selector = Selector::parse("link[rel][href]").ok()?;
+    let document = Html::parse_document(html);
+    let mut apple_touch: Option<String> = None;
+
+    for el in document.select(&selector) {
+        let rel = el.value().attr("rel").unwrap_or("").to_ascii_lowercase();
+        let Some(href) = el.value().attr("href") else {
+            continue;
+        };
+        let Ok(url) = base.join(href) else {
+            continue;
+        };
+        if !matches!(url.scheme(), "http" | "https") {
+            continue;
+        }
+        let rels: Vec<&str> = rel.split_whitespace().collect();
+        if rels.contains(&"icon") {
+            return Some(url.to_string());
+        }
+        if rels.contains(&"apple-touch-icon") && apple_touch.is_none() {
+            apple_touch = Some(url.to_string());
+        }
+    }
+
+    apple_touch
+}
+
 /// Finds a smaller variant of `image_url` advertised by the article page, so a
 /// thumbnail never downloads the full-resolution original.
 pub async fn scrape_image_variant(
@@ -409,7 +441,8 @@ where
 #[cfg(test)]
 mod tests {
     use super::{
-        MAX_PAGE_ARTICLES, scrape_articles_from_page, scrape_image_variant_from_html, scrape_og_image_from_html,
+        MAX_PAGE_ARTICLES, scrape_articles_from_page, scrape_icon_from_html, scrape_image_variant_from_html,
+        scrape_og_image_from_html,
     };
 
     #[test]
@@ -425,6 +458,36 @@ mod tests {
     fn ignores_empty_og_image() {
         let html = r#"<html><head><meta property="og:image" content="  "></head></html>"#;
         assert_eq!(scrape_og_image_from_html(html, "https://example.com/post/1"), None);
+    }
+
+    #[test]
+    fn resolves_the_declared_icon_over_apple_touch_icon() {
+        let html = r#"<html><head>
+            <link rel="apple-touch-icon" href="/touch.png">
+            <link rel="shortcut icon" href="/icons/favicon-32.png">
+        </head></html>"#;
+
+        assert_eq!(
+            scrape_icon_from_html(html, "https://example.com/post/1").as_deref(),
+            Some("https://example.com/icons/favicon-32.png")
+        );
+    }
+
+    #[test]
+    fn falls_back_to_apple_touch_icon() {
+        let html = r#"<html><head><link rel="apple-touch-icon" href="/touch.png"></head></html>"#;
+
+        assert_eq!(
+            scrape_icon_from_html(html, "https://example.com/post/1").as_deref(),
+            Some("https://example.com/touch.png")
+        );
+    }
+
+    #[test]
+    fn ignores_icons_that_are_not_http() {
+        let html = r#"<html><head><link rel="icon" href="data:image/png;base64,AAAA"></head></html>"#;
+
+        assert_eq!(scrape_icon_from_html(html, "https://example.com/post/1"), None);
     }
 
     #[test]

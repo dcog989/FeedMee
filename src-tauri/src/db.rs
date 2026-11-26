@@ -62,7 +62,7 @@ mod tests {
         init_db(&mut conn).unwrap();
         init_db(&mut conn).unwrap();
         let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(version, 2);
+        assert_eq!(version, super::schema::MIGRATIONS.len() as i64);
     }
 
     #[test]

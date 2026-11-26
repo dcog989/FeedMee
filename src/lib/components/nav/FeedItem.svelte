@@ -16,7 +16,7 @@ const disabledTooltip = $derived(
 <span class="feed-name-wrap">
   {#if feed.display_url}
     <img
-      src={getFavicon(feed.display_url)}
+      src={feed.icon_url || getFavicon(feed.display_url)}
       data-fallback={getFaviconFallback(feed.display_url)}
       alt=""
       class="feed-favicon"

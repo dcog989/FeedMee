@@ -4,10 +4,10 @@ use crate::{AppState, db};
 
 #[tauri::command]
 pub async fn refresh_feed(feed_id: i64, state: State<'_, AppState>) -> Result<i64, String> {
-    let (url, feed_type) = {
+    let (url, feed_type, icon_url) = {
         let conn = state.db.lock().unwrap();
         let feed = db::get_feed(&conn, feed_id).map_err(|e| e.to_string())?;
-        (feed.url, feed.feed_type)
+        (feed.url, feed.feed_type, feed.icon_url)
     };
 
     let result = if feed_type == "bluesky" || crate::net::is_public_url(&url) {
@@ -27,6 +27,10 @@ pub async fn refresh_feed(feed_id: i64, state: State<'_, AppState>) -> Result<i6
         if let Err(e) = recorded {
             log::error!("Failed to record refresh outcome for feed {}: {}", feed_id, e);
         }
+    }
+
+    if result.is_ok() && icon_url.is_empty() && feed_type != "bluesky" {
+        crate::connectors::fill_feed_icon(&state, feed_id, &url).await;
     }
 
     result

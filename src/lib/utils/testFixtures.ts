@@ -12,6 +12,7 @@ export function makeFeed(id: number, overrides: Partial<Feed> = {}): Feed {
     source_type: "rss",
     display_url: `https://example.com/${id}`,
     source_id: String(id),
+    icon_url: "",
     ...overrides,
   };
 }
