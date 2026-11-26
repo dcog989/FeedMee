@@ -167,7 +167,12 @@ pub fn entries_to_articles(entries: &[feed_rs::model::Entry], feed_id: i64, feed
                 url: article_url,
                 image_url,
                 image_low_res,
-                timestamp: entry.published.or(entry.updated).map(|d| d.timestamp()).unwrap_or(0),
+                timestamp: entry
+                    .published
+                    .as_ref()
+                    .or(entry.updated.as_ref())
+                    .map(|d| d.timestamp().as_second())
+                    .unwrap_or(0),
                 is_read: false,
                 is_saved: false,
                 has_tags: false,
