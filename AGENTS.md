@@ -38,7 +38,7 @@
 
 - Install: `bun install`
 - Check: `just check` (tests, svelte-check, biome, rustfmt, clippy)
-- Dev: `just dev`
+- Dev: `just run`
 - Test: `just test` (vitest + `cargo test`)
 - Lint: `just lint` (biome)
 - Format: `just format` (biome + `cargo fmt`)
