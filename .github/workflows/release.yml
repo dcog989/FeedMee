@@ -140,7 +140,7 @@ jobs:
             -w /workspace/.pkg \
             archlinux:base-20261108.0.623074 \
             bash -c "
-              pacman -Syu --noconfirm base-devel webkit2gtk-4.1
+              pacman -Syu --noconfirm base-devel webkit2gtk-4.1 zenity
               useradd -m builder
               chown -R builder:builder /workspace/.pkg
               su builder -c 'makepkg -f --noconfirm'
