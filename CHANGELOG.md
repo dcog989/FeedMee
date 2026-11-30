@@ -1,5 +1,6 @@
 # Changelog
-All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
+
+Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
 ## v1.25.0 - 2026-11-22

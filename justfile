@@ -100,11 +100,6 @@ coverage:
     bun run coverage
 
 #----------------------------------------------------------------------
-# Tauri dev with hot reload.
-dev:
-    bun run dev
-
-#----------------------------------------------------------------------
 # Report which tools the recipes need are missing.
 doctor:
     #!/bin/sh
@@ -179,6 +174,11 @@ package:
 # Bump, commit, tag and push the version from conventional commits.
 release:
     cog bump --auto
+
+#----------------------------------------------------------------------
+# Tauri dev with hot reload.
+run:
+    bun run dev
 
 #----------------------------------------------------------------------
 # Regenerate the SvelteKit types before a type check.

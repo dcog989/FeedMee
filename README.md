@@ -79,7 +79,7 @@ just check          # Types, lint, and Clippy
 just clean          # Remove build artifacts and node_modules
 just format         # Biome + rustfmt
 just test           # Vitest + cargo test
-just dev            # Starts the Vite dev server and Tauri with HMR.
+just run            # Starts the Vite dev server and Tauri with HMR.
 just package        # Build via makepkg (Arch / CachyOS)
 just install        # Install the built package (sudo)
 ```
