@@ -11,13 +11,15 @@ pre-commit:
       run: just format-rust-staged {staged_files}
       stage_fixed: true
 
+    - name: typos
+      run: just lint-typos-staged {staged_files}
+
 pre-push:
   parallel: true
   commands:
+    # `just check` already runs the whole test suite.
     full-check:
       run: just check
-    tests:
-      run: just test
 
 commit-msg:
   commands:
