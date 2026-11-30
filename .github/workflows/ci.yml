@@ -53,7 +53,7 @@ jobs:
         run: just check-release
 
       - name: Check cargo-deny
-        uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa
         with:
           command: check
           log-level: warn
