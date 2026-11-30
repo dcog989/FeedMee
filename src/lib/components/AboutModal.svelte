@@ -1,7 +1,7 @@
 <script lang="ts">
 import { X } from "@lucide/svelte";
 import { invoke } from "@tauri-apps/api/core";
-import { openPath } from "@tauri-apps/plugin-opener";
+import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import { tooltip } from "#lib/actions/tooltip.svelte.js";
 import { settingsStore } from "#lib/store.svelte.js";
 import Modal from "./Modal.svelte";
@@ -43,6 +43,14 @@ async function openPathSafe(path: string) {
     await openPath(path);
   } catch (e) {
     console.error("Failed to open path:", e);
+  }
+}
+
+async function openUrlSafe(url: string) {
+  try {
+    await openUrl(url);
+  } catch (e) {
+    console.error("Failed to open URL:", e);
   }
 }
 
@@ -125,6 +133,33 @@ async function saveLogLevel() {
           <option value="trace">Trace</option>
         </select>
       </div>
+    </div>
+
+    <div class="links">
+      <button
+        type="button"
+        class="link"
+        onclick={() => openUrlSafe("https://github.com/dcog989/FeedMee")}
+        use:tooltip={"github.com/dcog989/FeedMee"}
+      >
+        Website
+      </button>
+      <button
+        type="button"
+        class="link"
+        onclick={() => openUrlSafe("https://github.com/dcog989/FeedMee/releases")}
+        use:tooltip={"github.com/dcog989/FeedMee/releases"}
+      >
+        Releases
+      </button>
+      <button
+        type="button"
+        class="link"
+        onclick={() => openUrlSafe("https://github.com/dcog989/FeedMee/issues/new")}
+        use:tooltip={"github.com/dcog989/FeedMee/issues/new"}
+      >
+        Report a bug
+      </button>
     </div>
 
     <p class="footer">Giants' Shoulders = Rust / Tauri / Svelte / SQLite</p>
@@ -260,6 +295,26 @@ h2 {
   color: var(--text-primary);
   border-radius: 4px;
   font-size: 0.8rem;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 0.25rem;
+}
+
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--bg-selected);
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
 }
 
 .footer {

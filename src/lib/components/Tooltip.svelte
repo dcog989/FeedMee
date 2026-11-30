@@ -25,7 +25,8 @@ $effect(() => {
 <style>
 .tooltip {
   position: fixed;
-  z-index: 9999;
+  /* Above the modal overlay (z-index 10000), or hints inside dialogs are hidden. */
+  z-index: 10001;
   background-color: var(--bg-pane);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
