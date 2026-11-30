@@ -3,6 +3,28 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.26.0 - 2026-11-30
+#### Features
+- (**about**) add repository, releases and issue tracker links - (90648a0) - dcog989
+- (**feeds**) resolve and store the site-declared favicon - (78ba5c2) - dcog989
+#### Bug Fixes
+- (**lint**) resolve descending specificity warnings and app.html formatting - (e04ebdc) - dcog989
+- (**rss**) adapt entry timestamps to feed-rs 3.1's jiff dates - (ff4508c) - dcog989
+- (**thumbnails**) cap thumbnail downloads and use page srcset variants - (86b0b7f) - dcog989
+#### Continuous Integration
+- align workflows, hooks and justfile with the scaffold convention - (484d5cd) - dcog989
+#### Refactoring
+- justfile dev -> run - (7036ac0) - dcog989
+#### Miscellaneous Chores
+- (**deps**) update to tauri 2.13 and switch dialogs to the xdg portal - (baf1720) - dcog989
+- (**deps**) bump EmbarkStudios/cargo-deny-action from 2.1.2 to 2.1.3 - (94a5921) - dependabot[bot]
+- updates - (232fefd) - dcog989
+- remove cargo from dependabot - (d88e471) - dcog989
+- updates - (471e827) - dcog989
+- sync with scaffold - (bfe9c99) - dcog989
+
+- - -
+
 ## v1.25.0 - 2026-11-22
 #### Features
 - (**about**) add log level controls and drop from settings - (4df6609) - dcog989
