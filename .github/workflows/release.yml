@@ -34,7 +34,14 @@ jobs:
           persist-credentials: false
 
       - name: Check the tag matches the project version
-        run: bash scripts/sync_version.sh --check "${TAG#v}"
+        run: |
+          version="$(grep -m1 -oE '"version"[[:space:]]*:[[:space:]]*"[^"]*"' package.json | sed -E 's/.*"([^"]*)"$/\1/')"
+          grep -q "\"version\": \"${version}\"" src-tauri/tauri.conf.json
+          grep -q "^version = \"${version}\"" src-tauri/Cargo.toml
+          if [ "${TAG}" != "v${version}" ]; then
+            echo "tag ${TAG} does not match the project version v${version}: run 'cog bump'" >&2
+            exit 1
+          fi
 
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
