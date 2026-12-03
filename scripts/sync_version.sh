@@ -8,7 +8,7 @@ apply() {
   shift
   local tmp
   tmp="$(mktemp)"
-  sed "$@" "$file" > "$tmp"
+  sed "$@" "$file" >"$tmp"
   if cmp -s "$file" "$tmp"; then
     echo "error: no version replacement matched in $file" >&2
     rm -f "$tmp"
