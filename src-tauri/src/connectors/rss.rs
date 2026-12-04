@@ -185,15 +185,63 @@ pub fn entries_to_articles(entries: &[feed_rs::model::Entry], feed_id: i64, feed
 /// full-width hero and are flagged for og:image backfill.
 const MIN_ACCEPTABLE_IMAGE_WIDTH: u32 = 400;
 
+/// Media that is never a still, even when it declares a width. Feeds often list
+/// a video or audio enclosure first, which must not become the thumbnail.
+const NON_IMAGE_EXTENSIONS: &[&str] = &[
+    "mp4", "m4v", "mov", "webm", "ogv", "avi", "mkv", "mp3", "m4a", "ogg", "wav",
+];
+
+fn media_is_image(content_type: Option<&str>, url: &str) -> bool {
+    if let Some(content_type) = content_type {
+        let content_type = content_type.to_ascii_lowercase();
+        if content_type.starts_with("video/") || content_type.starts_with("audio/") {
+            return false;
+        }
+        if content_type.starts_with("image/") {
+            return true;
+        }
+    }
+    let Ok(parsed) = Url::parse(url) else {
+        return true;
+    };
+    let Some((_, extension)) = parsed.path().rsplit_once('.') else {
+        return true;
+    };
+    !NON_IMAGE_EXTENSIONS
+        .iter()
+        .any(|candidate| extension.eq_ignore_ascii_case(candidate))
+}
+
 fn resolve_image(entry: &feed_rs::model::Entry, article_url: &str) -> (String, bool) {
     let media = entry
         .media
         .iter()
         .flat_map(|m| m.content.iter())
+        .filter(|c| {
+            c.url.as_ref().is_some_and(|url| {
+                let content_type = c.content_type.as_ref().map(|t| t.to_string());
+                media_is_image(content_type.as_deref(), url.as_str())
+            })
+        })
         .filter_map(|c| c.url.as_ref().map(|url| (url.as_str(), c.width)))
         .max_by_key(|(url, declared)| image_width_hint(url, *declared));
 
     if let Some((url, declared)) = media {
+        let low_res = image_width_hint(url, declared).is_some_and(|w| w < MIN_ACCEPTABLE_IMAGE_WIDTH);
+        return (url.to_string(), low_res);
+    }
+
+    // Some feeds carry the only still as `media:thumbnail` (BBC's RSS does), so
+    // use it before falling back to the images found in the article body.
+    let thumbnail = entry
+        .media
+        .iter()
+        .flat_map(|m| m.thumbnails.iter())
+        .map(|t| (t.image.uri.as_str(), t.image.width))
+        .filter(|(url, _)| url.starts_with("http://") || url.starts_with("https://"))
+        .max_by_key(|(url, declared)| image_width_hint(url, *declared));
+
+    if let Some((url, declared)) = thumbnail {
         let low_res = image_width_hint(url, declared).is_some_and(|w| w < MIN_ACCEPTABLE_IMAGE_WIDTH);
         return (url.to_string(), low_res);
     }
@@ -369,7 +417,7 @@ fn strip_tracking_params(url: &str) -> String {
 mod tests {
     use super::{
         MIN_ACCEPTABLE_IMAGE_WIDTH, candidate_feed_urls, discover_rss_feed_url, entries_to_articles, image_width_hint,
-        parse_feed,
+        media_is_image, parse_feed,
     };
     use feed_rs::model::{Entry, Person};
 
@@ -472,6 +520,54 @@ mod tests {
         let guardian = "https://i.guim.co.uk/img/media/abc/master/6336.jpg?width=140&quality=85&auto=format&fit=max";
         assert_eq!(image_width_hint(guardian, Some(140)), Some(140));
         assert!(image_width_hint(guardian, Some(140)).unwrap() < MIN_ACCEPTABLE_IMAGE_WIDTH);
+    }
+
+    #[test]
+    fn parses_a_feed_media_thumbnail_as_the_article_image() {
+        let xml = r#"<?xml version="1.0"?>
+            <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+            <title>BBC News</title>
+            <item>
+                <title>Dolphin sightings reach record levels</title>
+                <link>https://example.com/post</link>
+                <pubDate>Fri, 04 Dec 2026 11:56:19 GMT</pubDate>
+                <media:thumbnail width="240" height="135" url="https://example.com/thumb.jpg"/>
+            </item>
+            </channel></rss>"#;
+
+        let feed = parse_feed(xml.as_bytes(), "https://example.com/feed").expect("feed should parse");
+        let article = &feed.articles[0];
+
+        assert_eq!(article.image_url, "https://example.com/thumb.jpg");
+        assert!(article.image_low_res);
+    }
+
+    #[test]
+    fn video_media_is_not_used_as_the_article_image() {
+        let xml = r#"<?xml version="1.0"?>
+            <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+            <title>Video site</title>
+            <item>
+                <title>A post with a clip</title>
+                <link>https://example.com/post</link>
+                <media:content url="https://example.com/clip.mp4" type="video/mp4" width="1920"/>
+                <media:content url="https://example.com/photo.jpg" type="image/jpeg" width="800"/>
+            </item>
+            </channel></rss>"#;
+
+        let feed = parse_feed(xml.as_bytes(), "https://example.com/feed").expect("feed should parse");
+        let article = &feed.articles[0];
+
+        assert_eq!(article.image_url, "https://example.com/photo.jpg");
+        assert!(!article.image_low_res);
+    }
+
+    #[test]
+    fn media_without_a_type_is_judged_by_its_extension() {
+        assert!(!media_is_image(None, "https://example.com/clip.mp4?token=x"));
+        assert!(media_is_image(None, "https://example.com/photo.jpg"));
+        // CDN URLs often have no extension at all; keep those as candidates.
+        assert!(media_is_image(None, "https://cdn.example.com/abc123"));
     }
 
     #[test]
