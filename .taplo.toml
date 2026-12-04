@@ -8,7 +8,7 @@ exclude = [
   ".venv/**",
   "dist/**",
   "node_modules/**",
-  "target/**",
+  "**/target/**",
 ]
 
 [formatting]
