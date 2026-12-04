@@ -32,8 +32,8 @@ pub struct FetchedFeed {
 /// cannot exhaust memory.
 const MAX_PAGE_BYTES: usize = 10 * 1024 * 1024;
 
-/// Only the newest entries get an og:image lookup; older entries rarely need a
-/// hero, and each lookup is a network request.
+/// Per refresh, page lookups for entries whose feed carries no image at all are
+/// limited to the newest ones; each lookup is a network request.
 const BACKFILL_LIMIT: usize = 10;
 
 pub(crate) async fn read_body(mut response: reqwest::Response) -> Result<Vec<u8>, String> {

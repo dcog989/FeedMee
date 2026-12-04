@@ -320,6 +320,12 @@ fn resolve_article_url(entry: &feed_rs::model::Entry, feed_url: &str) -> String 
     compute_placeholder_url(feed_url, entry)
 }
 
+/// Whether the article page should be scraped for a larger image: nothing larger
+/// is stored yet, or the stored image is still the feed's small thumbnail.
+fn image_needs_upgrade(article: &Article, stored_image: Option<&String>) -> bool {
+    article.image_low_res && stored_image.is_none_or(|stored| stored == &article.image_url)
+}
+
 async fn refresh_rss_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Result<i64, String> {
     let client = state.http_client.clone();
     let result = client.get(feed_url).send().await;
@@ -344,14 +350,25 @@ async fn refresh_rss_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Res
                     let mut articles = entries_to_articles(&feed.entries, feed_id, feed_url);
 
                     let batch_urls: Vec<String> = articles.iter().map(|a| a.url.clone()).collect();
-                    let known_urls = {
+                    let stored_images = {
                         let conn = state.db.lock().unwrap();
-                        db::get_known_urls(&conn, feed_id, &batch_urls).map_err(|e| e.to_string())?
+                        db::get_stored_image_urls(&conn, feed_id, &batch_urls).map_err(|e| e.to_string())?
                     };
 
+                    // Feeds without any image need a page lookup; do those for
+                    // the newest entries only, as each is a network request.
                     let limit = articles.len().min(super::BACKFILL_LIMIT);
                     backfill_og_images(state, &mut articles[..limit], |a| {
-                        a.image_low_res || !known_urls.contains(&a.url)
+                        a.image_url.is_empty() && !stored_images.contains_key(&a.url)
+                    })
+                    .await;
+
+                    // A small feed thumbnail is replaced by the page's og:image.
+                    // The stored URL shows whether that upgrade already ran, so
+                    // an article whose page has no larger image is retried, but
+                    // an upgraded one is not fetched again.
+                    backfill_og_images(state, &mut articles, |a| {
+                        image_needs_upgrade(a, stored_images.get(&a.url))
                     })
                     .await;
 
@@ -416,8 +433,8 @@ fn strip_tracking_params(url: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        MIN_ACCEPTABLE_IMAGE_WIDTH, candidate_feed_urls, discover_rss_feed_url, entries_to_articles, image_width_hint,
-        media_is_image, parse_feed,
+        MIN_ACCEPTABLE_IMAGE_WIDTH, candidate_feed_urls, discover_rss_feed_url, entries_to_articles,
+        image_needs_upgrade, image_width_hint, media_is_image, parse_feed,
     };
     use feed_rs::model::{Entry, Person};
 
@@ -522,24 +539,44 @@ mod tests {
         assert!(image_width_hint(guardian, Some(140)).unwrap() < MIN_ACCEPTABLE_IMAGE_WIDTH);
     }
 
+    const MEDIA_THUMBNAIL_FEED: &str = r#"<?xml version="1.0"?>
+        <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+        <title>BBC News</title>
+        <item>
+            <title>Dolphin sightings reach record levels</title>
+            <link>https://example.com/post</link>
+            <pubDate>Fri, 04 Dec 2026 11:56:19 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://example.com/thumb.jpg"/>
+        </item>
+        </channel></rss>"#;
+
+    fn thumbnail_article() -> crate::models::Article {
+        parse_feed(MEDIA_THUMBNAIL_FEED.as_bytes(), "https://example.com/feed")
+            .expect("feed should parse")
+            .articles
+            .into_iter()
+            .next()
+            .expect("feed should have one entry")
+    }
+
     #[test]
     fn parses_a_feed_media_thumbnail_as_the_article_image() {
-        let xml = r#"<?xml version="1.0"?>
-            <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
-            <title>BBC News</title>
-            <item>
-                <title>Dolphin sightings reach record levels</title>
-                <link>https://example.com/post</link>
-                <pubDate>Fri, 04 Dec 2026 11:56:19 GMT</pubDate>
-                <media:thumbnail width="240" height="135" url="https://example.com/thumb.jpg"/>
-            </item>
-            </channel></rss>"#;
-
-        let feed = parse_feed(xml.as_bytes(), "https://example.com/feed").expect("feed should parse");
-        let article = &feed.articles[0];
+        let article = thumbnail_article();
 
         assert_eq!(article.image_url, "https://example.com/thumb.jpg");
         assert!(article.image_low_res);
+    }
+
+    #[test]
+    fn upgrade_is_skipped_once_a_larger_image_is_stored() {
+        let mut article = thumbnail_article();
+        let thumbnail = article.image_url.clone();
+
+        assert!(image_needs_upgrade(&article, None));
+        assert!(image_needs_upgrade(&article, Some(&thumbnail)));
+
+        article.image_url = "https://example.com/large.jpg".to_string();
+        assert!(!image_needs_upgrade(&article, Some(&thumbnail)));
     }
 
     #[test]

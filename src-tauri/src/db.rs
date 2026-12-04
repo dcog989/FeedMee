@@ -635,7 +635,7 @@ mod tests {
     }
 
     #[test]
-    fn known_url_lookup_spans_more_than_one_parameter_chunk() {
+    fn stored_image_lookup_spans_more_than_one_parameter_chunk() {
         let mut conn = test_conn();
         let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
         let other = create_feed(&conn, "Other", "https://example.com/other", None, "rss").unwrap();
@@ -645,10 +645,13 @@ mod tests {
         article.url = urls[500].clone();
         batch_insert_articles(&mut conn, &[article], None).unwrap();
 
-        let known = get_known_urls(&conn, feed, &urls).unwrap();
-        assert_eq!(known.len(), 1);
-        assert!(known.contains(&urls[500]));
-        assert!(get_known_urls(&conn, other, &urls).unwrap().is_empty());
+        let stored = get_stored_image_urls(&conn, feed, &urls).unwrap();
+        assert_eq!(stored.len(), 1);
+        assert_eq!(
+            stored.get(&urls[500]).map(String::as_str),
+            Some("https://example.com/image.jpg")
+        );
+        assert!(get_stored_image_urls(&conn, other, &urls).unwrap().is_empty());
     }
 
     #[test]

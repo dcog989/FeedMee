@@ -1,7 +1,7 @@
 use super::{SAVED_FEED_ID, kept_articles};
 use crate::models::Article;
 use rusqlite::{Connection, Result, params};
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 /// Shared projection for article queries. `map_articles` reads columns by
 /// positional index, so every query must select exactly this list in order.
@@ -184,26 +184,28 @@ impl<'a> ArticleInserter<'a> {
     }
 }
 
-/// Subset of `urls` that is already stored for the feed. Only the fetched batch
-/// is looked up, so a refresh never loads every URL the feed has stored.
-pub fn get_known_urls(conn: &Connection, feed_id: i64, urls: &[String]) -> Result<HashSet<String>> {
+/// Stored image URLs for the fetched batch, keyed by article URL. Only the
+/// batch is looked up, so a refresh never loads every URL the feed has stored.
+pub fn get_stored_image_urls(conn: &Connection, feed_id: i64, urls: &[String]) -> Result<HashMap<String, String>> {
     // Chunked because SQLite caps the number of bound parameters.
     const CHUNK: usize = 500;
 
-    let mut known = HashSet::new();
+    let mut stored = HashMap::new();
     for chunk in urls.chunks(CHUNK) {
         let placeholders = std::iter::repeat_n("?", chunk.len()).collect::<Vec<_>>().join(",");
-        let sql = format!("SELECT url FROM articles WHERE feed_id = ?1 AND url IN ({placeholders})");
+        let sql = format!("SELECT url, image_url FROM articles WHERE feed_id = ?1 AND url IN ({placeholders})");
         let mut stmt = conn.prepare(&sql)?;
 
         let mut values: Vec<&dyn rusqlite::ToSql> = Vec::with_capacity(chunk.len() + 1);
         values.push(&feed_id);
         values.extend(chunk.iter().map(|url| url as &dyn rusqlite::ToSql));
 
-        let rows = stmt.query_map(values.as_slice(), |row| row.get::<_, String>(0))?;
-        known.extend(rows.collect::<Result<Vec<String>>>()?);
+        let rows = stmt.query_map(values.as_slice(), |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?;
+        stored.extend(rows.collect::<Result<Vec<(String, String)>>>()?);
     }
-    Ok(known)
+    Ok(stored)
 }
 
 pub fn set_article_read(conn: &Connection, article_id: i64, is_read: bool) -> Result<()> {
