@@ -8,8 +8,10 @@ import { getFavicon, getFaviconFallback, handleFaviconError } from "#lib/utils/f
 import { findFeed } from "#lib/utils/feeds.js";
 import ArticleActions from "./article/ArticleActions.svelte";
 import ArticleContent from "./article/ArticleContent.svelte";
+import ReadingContextMenu from "./article/ReadingContextMenu.svelte";
 
 let paneEl: HTMLElement | undefined = $state();
+let readingMenu: ReadingContextMenu;
 let fullContent = $state<string | null>(null);
 let isLoadingFull = $state(false);
 let loadError = $state(false);
@@ -62,6 +64,11 @@ async function loadFullContent() {
   isLoadingFull = false;
 }
 
+function onArticleContextMenu(e: MouseEvent) {
+  const article = articleStore.selectedArticle;
+  if (article) readingMenu.show(e, article.url);
+}
+
 function formatDate(ts: number) {
   const d = new Date(ts * 1000);
   const datePart = d.toLocaleDateString(undefined, {
@@ -87,7 +94,7 @@ function getFeedDomain(feedId: number): string {
 }
 </script>
 
-<main class="pane" bind:this={paneEl}>
+<main class="pane" bind:this={paneEl} oncontextmenu={onArticleContextMenu} onscroll={() => readingMenu?.close()}>
   {#if articleStore.selectedArticle}
     <article class="article-content">
       <header>
@@ -172,6 +179,8 @@ function getFeedDomain(feedId: number): string {
     </div>
   {/if}
 </main>
+
+<ReadingContextMenu bind:this={readingMenu} />
 
 <style>
 .pane {

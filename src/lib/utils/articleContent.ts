@@ -1,3 +1,14 @@
+// Relative hrefs in feed HTML resolve against the app origin unless rebased on
+// the article URL. Non-web schemes (javascript:, mailto:) resolve to null.
+export function resolveHttpUrl(href: string, base: string): string | null {
+  try {
+    const url = new URL(href, base || undefined);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 const TITLE_MATCH_LENGTH = 30;
 
 function normalize(text: string): string {

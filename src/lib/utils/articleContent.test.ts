@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { bodyEmbedsImage, stripDuplicateTitle } from "./articleContent";
+import { bodyEmbedsImage, resolveHttpUrl, stripDuplicateTitle } from "./articleContent";
+
+describe("resolveHttpUrl", () => {
+  it("keeps absolute web links", () => {
+    expect(resolveHttpUrl("https://example.com/a", "https://example.com/")).toBe("https://example.com/a");
+  });
+
+  it("resolves relative links against the article URL", () => {
+    expect(resolveHttpUrl("/a?b=1", "https://example.com/post")).toBe("https://example.com/a?b=1");
+  });
+
+  it("rejects non-web schemes", () => {
+    expect(resolveHttpUrl("javascript:alert(1)", "https://example.com/")).toBeNull();
+    expect(resolveHttpUrl("mailto:x@example.com", "https://example.com/")).toBeNull();
+  });
+});
 
 describe("stripDuplicateTitle", () => {
   it("removes an h1 that duplicates the article title", () => {

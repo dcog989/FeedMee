@@ -2,6 +2,7 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { articleStore } from "#lib/store.svelte.js";
 import type { Article } from "#lib/types.js";
+import { copyText } from "#lib/utils/clipboard.js";
 import ContextMenu from "../ContextMenu.svelte";
 
 let cmVisible = $state(false);
@@ -28,6 +29,11 @@ function openInBrowser() {
   close();
 }
 
+function copyLink() {
+  if (cmArticle?.url) void copyText(cmArticle.url);
+  close();
+}
+
 function toggleRead() {
   if (!cmArticle) return;
   articleStore.setArticleRead(cmArticle, !cmArticle.is_read);
@@ -43,6 +49,7 @@ function toggleSaved() {
 
 <ContextMenu x={cmX} y={cmY} visible={cmVisible} onClose={close}>
   <button type="button" onclick={openInBrowser}>Open in Browser</button>
+  <button type="button" onclick={copyLink}>Copy Link</button>
   <button type="button" onclick={toggleRead}>
     {cmArticle?.is_read ? "Mark Unread" : "Mark Read"}
   </button>

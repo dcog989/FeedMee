@@ -31,6 +31,7 @@ DOMPurify.addHook("afterSanitizeAttributes", (node: Element) => {
 <script lang="ts">
 import { CircleAlert } from "@lucide/svelte";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { resolveHttpUrl } from "#lib/utils/articleContent.js";
 
 let {
   rawHtml = "",
@@ -44,21 +45,11 @@ let {
 
 let displayHtml = $derived(rawHtml ? DOMPurify.sanitize(rawHtml) : "");
 
-// Relative hrefs in feed HTML resolve against the app origin unless rebased.
-function resolveLink(href: string, base: string): string | null {
-  try {
-    const url = new URL(href, base || undefined);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 function handleContentClick(e: MouseEvent) {
   const anchor = (e.target as HTMLElement | null)?.closest("a");
   if (!anchor) return;
   e.preventDefault();
-  const target = resolveLink(anchor.getAttribute("href") ?? "", articleUrl);
+  const target = resolveHttpUrl(anchor.getAttribute("href") ?? "", articleUrl);
   if (target) openUrl(target).catch((error) => console.error("openUrl failed:", error));
 }
 
