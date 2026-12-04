@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Rss, X } from "@lucide/svelte";
 import { feedStore, uiStore } from "#lib/store.svelte.js";
+import { normaliseFeedUrl } from "#lib/utils/feeds.js";
 import Modal from "./Modal.svelte";
 
 let newFeedUrl = $state("");
@@ -11,8 +12,8 @@ let successMessage = $state("");
 
 let blockedText = $state(feedStore.blockedPhrases.join("\n"));
 
-let isValidUrl = $derived(/^https?:\/\/.+/.test(newFeedUrl.trim()));
-let canSubmit = $derived(isValidUrl && !isSubmitting);
+let feedUrl = $derived(normaliseFeedUrl(newFeedUrl));
+let canSubmit = $derived(feedUrl !== null && !isSubmitting);
 
 function closeDialog() {
   const phrases = blockedText
@@ -28,12 +29,13 @@ function closeDialog() {
 }
 
 async function submitAddFeed() {
-  if (!canSubmit) return;
+  const url = normaliseFeedUrl(newFeedUrl);
+  if (!url || isSubmitting) return;
   isSubmitting = true;
   errorMessage = "";
   successMessage = "";
   try {
-    await feedStore.addFeed(newFeedUrl.trim(), selectedFolderId);
+    await feedStore.addFeed(url, selectedFolderId);
     successMessage = "Feed added successfully";
     await new Promise((r) => setTimeout(r, 1200));
     closeDialog();

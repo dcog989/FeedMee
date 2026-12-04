@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { findFeed, findFeedFolderId, resolveVisibleFeedIds, selectStaleFeeds } from "./feeds";
+import { findFeed, findFeedFolderId, normaliseFeedUrl, resolveVisibleFeedIds, selectStaleFeeds } from "./feeds";
 import { makeFeed, makeFolder } from "./testFixtures";
+
+describe("normaliseFeedUrl", () => {
+  it("assumes https for a bare host", () => {
+    expect(normaliseFeedUrl("firefox.com/blog/feed")).toBe("https://firefox.com/blog/feed");
+  });
+
+  it("keeps an explicit scheme and trims whitespace", () => {
+    expect(normaliseFeedUrl("  http://example.com/feed  ")).toBe("http://example.com/feed");
+  });
+
+  it("rejects input that is not a dotted http host", () => {
+    expect(normaliseFeedUrl("localhost:8080/feed")).toBeNull();
+    expect(normaliseFeedUrl("not a url")).toBeNull();
+    expect(normaliseFeedUrl("   ")).toBeNull();
+  });
+});
 
 describe("selectStaleFeeds", () => {
   const folders = [makeFolder(1, [makeFeed(1), makeFeed(2), makeFeed(3, { error_count: 10 })])];

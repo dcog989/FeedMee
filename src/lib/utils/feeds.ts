@@ -1,5 +1,19 @@
 import type { Feed, Folder } from "../types";
 
+// Accepts a pasted host or URL. A missing scheme is assumed to be https, and
+// anything that does not parse to an http(s) URL with a dotted host is null.
+export function normaliseFeedUrl(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(candidate);
+    return url.hostname.includes(".") ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function findFeed(folders: Folder[], feedId: number): Feed | undefined {
   for (const folder of folders) {
     const feed = folder.feeds.find((f) => f.id === feedId);
