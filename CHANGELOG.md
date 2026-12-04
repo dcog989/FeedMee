@@ -3,6 +3,27 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.26.1 - 2026-12-04
+#### Bug Fixes
+- (**ci**) install zenity in the Arch package job - (df2805e) - dcog989
+- (**feeds**) assume https for scheme-less URLs in add dialog - (4627131) - dcog989
+- (**tooling**) exclude nested target dirs from taplo - (28fddcf) - dcog989
+#### Continuous Integration
+- (**release**) disable Go module cache - (53ff6f1) - dcog989
+- (**release**) check the tag against the manifest - (c49d084) - dcog989
+- (**release**) verify the tag matches the project version - (17d472a) - dcog989
+- disable setup-go module cache - (dd3203b) - dcog989
+#### Miscellaneous Chores
+- (**cog**) add the cog.toml header - (59a1cce) - dcog989
+- (**cog**) adopt the minimal cog.toml format - (c5f5ed5) - dcog989
+- (**deps**) bump EmbarkStudios/cargo-deny-action - (b3bc9f7) - dependabot[bot]
+- updates - (08699d9) - dcog989
+- sync formatter setup from scaffold - (18c0a8d) - dcog989
+- sync .gitignore from scaffold - (be4b910) - dcog989
+- remove bun from dependabot - (17b5bde) - dcog989
+
+- - -
+
 ## v1.26.0 - 2026-11-30
 #### Features
 - (**about**) add repository, releases and issue tracker links - (90648a0) - dcog989
