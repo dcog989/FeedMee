@@ -1,5 +1,5 @@
 pkgname=feedmee
-pkgver=1.26.1
+pkgver=1.27.0
 pkgrel=1
 pkgdesc="The seriously fast feed reader."
 arch=('x86_64')

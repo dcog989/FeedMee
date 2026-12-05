@@ -3,6 +3,24 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.27.0 - 2026-12-05
+#### Features
+- (**reader**) copy article text and links from the reading pane - (c928d4a) - dcog989
+#### Bug Fixes
+- (**feeds**) fall back to article body images when og:image is empty - (2576721) - dcog989
+- (**feeds**) upgrade low-resolution feed images from the article page - (c84cfd6) - dcog989
+- (**feeds**) use media:thumbnail and skip video media for article images - (7409c15) - dcog989
+- (**startup**) select the refreshed newest article on startup - (967839a) - dcog989
+- (**taplo**) match excludes in nested directories - (d4add85) - dcog989
+#### Refactoring
+- (**ui**) rename Read Later labels to Bookmarks - (76d674d) - dcog989
+#### Miscellaneous Chores
+- (**deps**) set dependabot commit prefix - (6eadb06) - dcog989
+- updates - (02ee449) - dcog989
+- updates - (14599d2) - dcog989
+
+- - -
+
 ## v1.26.1 - 2026-12-04
 #### Bug Fixes
 - (**ci**) install zenity in the Arch package job - (df2805e) - dcog989
