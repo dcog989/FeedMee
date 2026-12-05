@@ -8,6 +8,7 @@ pub mod paths;
 pub mod settings;
 pub mod startup;
 
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::Manager;
@@ -29,6 +30,9 @@ pub struct AppState {
     pub settings: Mutex<settings::AppSettings>,
     pub http_client: reqwest::Client,
     pub og_image_semaphore: Arc<tokio::sync::Semaphore>,
+    /// Article pages already checked for an image this session. Beyond the
+    /// first lookup, a page without one is only retried on the next launch.
+    pub og_image_attempted: Arc<Mutex<HashSet<String>>>,
     pub paths: paths::AppPaths,
 }
 
@@ -168,6 +172,7 @@ pub fn run() {
                 settings: Mutex::new(app_settings),
                 http_client,
                 og_image_semaphore: Arc::new(tokio::sync::Semaphore::new(OG_IMAGE_FETCH_CONCURRENCY)),
+                og_image_attempted: Arc::new(Mutex::new(HashSet::new())),
                 paths: app_paths,
             });
 

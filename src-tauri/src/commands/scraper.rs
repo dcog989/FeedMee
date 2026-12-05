@@ -9,30 +9,88 @@ use url::Url;
 /// may insert so a single hostile page cannot fill the library.
 pub const MAX_PAGE_ARTICLES: usize = 300;
 
+fn resolve_image_url(raw: &str, page_url: &str) -> Option<String> {
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    if raw.starts_with("http://") || raw.starts_with("https://") {
+        return Some(raw.to_string());
+    }
+    Url::parse(page_url)
+        .ok()
+        .and_then(|base| base.join(raw).ok())
+        .filter(|u| matches!(u.scheme(), "http" | "https"))
+        .map(|u| u.to_string())
+}
+
+/// Site chrome (logos, icons, avatars, tracking pixels) is never the article
+/// image, even when it is the first image in the content container.
+fn image_is_decorative(el: &scraper::ElementRef) -> bool {
+    let class = el.value().attr("class").unwrap_or("").to_lowercase();
+    let id = el.value().attr("id").unwrap_or("").to_lowercase();
+    let alt = el.value().attr("alt").unwrap_or("").to_lowercase();
+    let hay = format!("{class} {id} {alt}");
+    if hay.split_whitespace().any(|word| {
+        ["logo", "icon", "avatar", "emoji"]
+            .iter()
+            .any(|stem| word == *stem || word.starts_with(&format!("{stem}-")) || word.ends_with(&format!("-{stem}")))
+    }) {
+        return true;
+    }
+    let tiny = |name: &str| {
+        el.value()
+            .attr(name)
+            .and_then(|v| v.trim().parse::<u32>().ok())
+            .is_some_and(|v| v <= 2)
+    };
+    tiny("width") || tiny("height")
+}
+
+/// Some publishers leave `og:image` empty (The Independent does this for many
+/// articles), so fall back to the first real image in the article body.
+fn scrape_content_image_from_html(document: &Html, page_url: &str) -> Option<String> {
+    for query in [
+        "article figure img[src]",
+        "main figure img[src]",
+        "article img[src]",
+        "main img[src]",
+        "figure img[src]",
+    ] {
+        let Ok(selector) = Selector::parse(query) else {
+            continue;
+        };
+        for el in document.select(&selector) {
+            if image_is_decorative(&el) {
+                continue;
+            }
+            let Some(raw) = el.value().attr("src") else {
+                continue;
+            };
+            if let Some(url) = resolve_image_url(raw, page_url) {
+                return Some(url);
+            }
+        }
+    }
+    None
+}
+
 pub fn scrape_og_image_from_html(html: &str, page_url: &str) -> Option<String> {
     let document = Html::parse_document(html);
     let meta_sel = Selector::parse("meta").ok()?;
-    let raw = document
-        .select(&meta_sel)
-        .find_map(|el| {
-            let prop = el.value().attr("property").unwrap_or("");
-            let name = el.value().attr("name").unwrap_or("");
-            if prop == "og:image" || name == "twitter:image" || name == "twitter:image:src" {
-                el.value().attr("content").map(str::trim).filter(|c| !c.is_empty())
-            } else {
-                None
-            }
-        })?
-        .to_string();
-    if raw.starts_with("http://") || raw.starts_with("https://") {
-        Some(raw)
-    } else {
-        Url::parse(page_url)
-            .ok()
-            .and_then(|base| base.join(&raw).ok())
-            .filter(|u| matches!(u.scheme(), "http" | "https"))
-            .map(|u| u.to_string())
+    let raw = document.select(&meta_sel).find_map(|el| {
+        let prop = el.value().attr("property").unwrap_or("");
+        let name = el.value().attr("name").unwrap_or("");
+        if prop == "og:image" || name == "twitter:image" || name == "twitter:image:src" {
+            el.value().attr("content").map(str::trim).filter(|c| !c.is_empty())
+        } else {
+            None
+        }
+    });
+    if let Some(url) = raw.and_then(|raw| resolve_image_url(raw, page_url)) {
+        return Some(url);
     }
+    scrape_content_image_from_html(&document, page_url)
 }
 
 const PAGE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
@@ -389,11 +447,11 @@ where
 {
     const CONCURRENCY: usize = 6;
 
-    let targets: Vec<(usize, String)> = articles
+    let targets: Vec<(usize, String, bool)> = articles
         .iter()
         .enumerate()
         .filter(|(_, a)| (a.image_url.is_empty() || a.image_low_res) && should_fill(a))
-        .map(|(idx, a)| (idx, a.url.clone()))
+        .map(|(idx, a)| (idx, a.url.clone(), a.image_url.is_empty()))
         .collect();
 
     if targets.is_empty() {
@@ -402,6 +460,7 @@ where
 
     let client = state.http_client.clone();
     let semaphore = Arc::clone(&state.og_image_semaphore);
+    let attempted = Arc::clone(&state.og_image_attempted);
     let queue = std::sync::Arc::new(std::sync::Mutex::new(std::collections::VecDeque::from(targets)));
     let results = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
 
@@ -411,12 +470,16 @@ where
         let results = std::sync::Arc::clone(&results);
         let client = client.clone();
         let semaphore = Arc::clone(&semaphore);
+        let attempted = Arc::clone(&attempted);
         workers.push(tauri::async_runtime::spawn(async move {
             loop {
                 let next = queue.lock().unwrap().pop_front();
-                let Some((idx, article_url)) = next else {
+                let Some((idx, article_url, empty_image)) = next else {
                     break;
                 };
+                if empty_image && !attempted.lock().unwrap().insert(article_url.clone()) {
+                    continue;
+                }
                 let Ok(_permit) = semaphore.acquire().await else {
                     break;
                 };
@@ -457,6 +520,31 @@ mod tests {
     #[test]
     fn ignores_empty_og_image() {
         let html = r#"<html><head><meta property="og:image" content="  "></head></html>"#;
+        assert_eq!(scrape_og_image_from_html(html, "https://example.com/post/1"), None);
+    }
+
+    #[test]
+    fn falls_back_to_the_first_article_image_when_og_image_is_empty() {
+        let html = r#"<html><head><meta property="og:image" content=""></head><body>
+            <main><article>
+                <img class="logo-premium-image" src="/membership.png">
+                <figure><img src="/images/photo.jpg"></figure>
+            </article></main>
+        </body></html>"#;
+
+        assert_eq!(
+            scrape_og_image_from_html(html, "https://example.com/post/1").as_deref(),
+            Some("https://example.com/images/photo.jpg")
+        );
+    }
+
+    #[test]
+    fn ignores_logos_and_tracking_pixels_in_the_content_fallback() {
+        let html = r#"<html><body><article>
+            <img class="site-logo" src="/logo.png">
+            <img src="/pixel.gif" width="1" height="1">
+        </article></body></html>"#;
+
         assert_eq!(scrape_og_image_from_html(html, "https://example.com/post/1"), None);
     }
 

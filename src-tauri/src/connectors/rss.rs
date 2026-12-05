@@ -357,9 +357,11 @@ async fn refresh_rss_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Res
 
                     // Feeds without any image need a page lookup; do those for
                     // the newest entries only, as each is a network request.
+                    // An article stored without an image is retried once per
+                    // session, so a page that now exposes one gets picked up.
                     let limit = articles.len().min(super::BACKFILL_LIMIT);
                     backfill_og_images(state, &mut articles[..limit], |a| {
-                        a.image_url.is_empty() && !stored_images.contains_key(&a.url)
+                        a.image_url.is_empty() && stored_images.get(&a.url).is_none_or(|stored| stored.is_empty())
                     })
                     .await;
 
