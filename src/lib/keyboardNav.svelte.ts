@@ -55,7 +55,7 @@ export function registerShortcuts(state: ShortcutRegDeps) {
   shortcutManager.register({
     command: "toggle-save",
     defaultKey: "s",
-    description: "Save/Read later",
+    description: "Toggle bookmark",
     category: "Articles",
     handler: () => {
       if (state.selectedArticle) state.toggleSaved(state.selectedArticle);

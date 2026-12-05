@@ -181,7 +181,7 @@ export function createArticleActions(state: ArticleStore) {
     } catch (e) {
       article.is_saved = !newSaved;
       if (counted) state.adjustUnreadCount(article.feed_id, newSaved ? 1 : -1);
-      state.alert("Could not update Read Later.");
+      state.alert("Could not update bookmark.");
       console.error("mark_article_saved failed:", e);
     }
   }

@@ -236,7 +236,7 @@ fn delete_feed_rows(conn: &Connection, id: i64) -> Result<()> {
         params![id, SAVED_FEED_ID],
     )?;
     // The hidden copy survives the merge, so carry over state applied to the
-    // incoming copy; otherwise the article would drop out of Read Later or
+    // incoming copy; otherwise the article would drop out of Bookmarks or
     // reappear as unread.
     conn.execute(
         "UPDATE articles SET is_saved = 1

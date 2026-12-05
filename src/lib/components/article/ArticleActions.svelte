@@ -38,8 +38,8 @@ const tags = createTagPopover();
     class="action-btn"
     class:active={article.is_saved}
     onclick={() => articleStore.toggleSaved(article)}
-    use:tooltip={"Read Later"}
-    aria-label="Read Later"
+    use:tooltip={"Bookmark"}
+    aria-label="Bookmark"
   >
     <Bookmark size={24} fill={article.is_saved ? "currentColor" : "none"} />
   </button>

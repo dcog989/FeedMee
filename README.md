@@ -21,7 +21,7 @@ A cross-platform desktop RSS/Atom feed reader, focused on performance and a mini
   - Drag-and-drop folder organization.
   - OPML Import/Export.
   - Bluesky profile support via AT Protocol.
-- **Smart Views:** "Latest" (24h), "Today", and "Read Later" (Saved) aggregation.
+- **Smart Views:** "Latest" (24h), "Today", and "Bookmarks" aggregation.
 - **Article Tagging:** Tags for categorization.
 - **Search:** Full-text search across article titles, authors, and summaries.
 - **Thumbnails:** Automatic og:image extraction with resizing, WebP caching, and configurable size.

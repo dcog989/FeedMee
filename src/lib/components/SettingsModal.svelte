@@ -206,7 +206,7 @@ function vacuum() {
         <label for="default-view">View on Startup</label>
         <select id="default-view" bind:value={settings.default_view_type}>
           <option value="latest">Latest</option>
-          <option value="saved">Read Later</option>
+          <option value="saved">Bookmarks</option>
           <option value="last">Last Folder or Feed</option>
           <option value="folder">Folder…</option>
           <option value="feed">Feed…</option>

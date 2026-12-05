@@ -136,7 +136,7 @@ $effect(() => {
 const EMPTY_STATE_BY_FEED_ID: Record<number, string> = {
   [FEED_ID_LATEST]: "No recent articles.",
   [FEED_ID_TODAY]: "No articles today.",
-  [FEED_ID_SAVED]: "No saved articles.",
+  [FEED_ID_SAVED]: "No bookmarks.",
 };
 
 let emptyStateMessage = $derived.by(() => {

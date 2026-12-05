@@ -19,7 +19,7 @@ describe("pickStartupTarget", () => {
     expect(pickStartupTarget(settings("latest"), makeFolders(), { type: null, id: 0 })).toEqual({ kind: "latest" });
   });
 
-  it("opens Read Later", () => {
+  it("opens Bookmarks", () => {
     expect(pickStartupTarget(settings("saved"), makeFolders(), { type: null, id: 0 })).toEqual({ kind: "saved" });
   });
 

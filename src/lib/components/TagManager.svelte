@@ -95,7 +95,7 @@ async function addNewTag() {
 
 function deleteTagPermanently(tag: Tag) {
   uiStore.confirm(
-    `Delete tag "${tag.name}" from all articles? Articles kept only by this tag will stay in Read Later.`,
+    `Delete tag "${tag.name}" from all articles? Articles kept only by this tag will stay in Bookmarks.`,
     async () => {
       try {
         await tagStore.deleteTag(tag.id);

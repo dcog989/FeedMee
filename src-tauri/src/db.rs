@@ -540,7 +540,7 @@ mod tests {
         update_article_saved(&conn, id, true).unwrap();
         delete_feed(&conn, feed).unwrap();
 
-        // The row survives for Read Later, but it has no feed to attribute it
+        // The row survives in Bookmarks, but it has no feed to attribute it
         // to, so the Latest view must not show it.
         assert!(get_latest_articles(&conn, 0, 10, 0, true).unwrap().is_empty());
         assert_eq!(get_saved_articles(&conn, 10, 0, true).unwrap().len(), 1);
@@ -710,7 +710,7 @@ mod tests {
 
         remove_tag_from_article(&conn, id, tag.id).unwrap();
 
-        // The article was kept only by its tag, so it moves to Read Later
+        // The article was kept only by its tag, so it moves to Bookmarks
         // instead of disappearing.
         let saved = get_saved_articles(&conn, 10, 0, true).unwrap();
         assert_eq!(saved.len(), 1);

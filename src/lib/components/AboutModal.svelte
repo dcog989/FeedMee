@@ -96,9 +96,7 @@ async function saveLogLevel() {
       </div>
 
       <div class="info-row">
-        <span
-          class="label"
-          use:tooltip={"Automatic subscription backups (OPML; saved articles and tags are not included)"}
+        <span class="label" use:tooltip={"Automatic subscription backups (OPML; bookmarks and tags are not included)"}
           >Backup OPML</span
         >
         <button

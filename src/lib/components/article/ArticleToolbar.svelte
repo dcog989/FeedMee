@@ -22,7 +22,7 @@ import ArticleSearch from "./ArticleSearch.svelte";
       class="tool-btn"
       class:active={feedStore.selectedFeedId === FEED_ID_TODAY}
       onclick={() => feedStore.selectFeed(FEED_ID_TODAY)}
-      use:tooltip={"Today's articles"}
+      use:tooltip={"Today"}
       aria-label="Today"
     >
       <CalendarDays size={18} />
@@ -32,8 +32,8 @@ import ArticleSearch from "./ArticleSearch.svelte";
       class="tool-btn"
       class:active={feedStore.selectedFeedId === FEED_ID_SAVED}
       onclick={() => feedStore.selectFeed(FEED_ID_SAVED)}
-      use:tooltip={"Read Later"}
-      aria-label="Read Later"
+      use:tooltip={"Bookmarks"}
+      aria-label="Bookmarks"
     >
       <Bookmark size={18} />
     </button>
