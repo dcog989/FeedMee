@@ -172,49 +172,109 @@ fn same_image(a: &Url, b: &Url) -> bool {
     a.host_str() == b.host_str() && a.path() == b.path()
 }
 
-/// Picks the widest `srcset` candidate of the same image that is at most
-/// `max_width`, else the narrowest one available. A candidate's width comes from
-/// its descriptor or, when the page lists a bare URL per media query, from the
-/// CDN `width`/`w` query. Candidates are matched by path, so query variants such
-/// as `?resize=300,200` count as the same image; path-based variants
-/// (`-300x200.jpg`) are not detected.
-pub fn scrape_image_variant_from_html(html: &str, page_url: &str, image_url: &str, max_width: u32) -> Option<String> {
-    let base = Url::parse(page_url).ok()?;
-    let target = Url::parse(image_url).ok()?;
-    let selector = Selector::parse("img[srcset], source[srcset]").ok()?;
-    let document = Html::parse_document(html);
+fn image_file_name(url: &Url) -> &str {
+    url.path().rsplit('/').next().unwrap_or_default()
+}
 
-    let mut fitting: Option<(u32, String)> = None;
-    let mut narrowest: Option<(u32, String)> = None;
+/// Resized copies served under a style directory (Drupal's
+/// `/styles/<style>/…/<name>.jpg`) keep the host and the file name but not the
+/// path, so the file name is the only link back to the original image.
+fn same_image_file_name(a: &Url, b: &Url) -> bool {
+    a.host_str() == b.host_str() && image_file_name(a) == image_file_name(b)
+}
+
+/// Every image URL the page declares, with the width it states. A `srcset` (or
+/// its lazy-loading twin) carries descriptors; a plain `src`/`data-src` carries
+/// the element's `width` attribute.
+fn page_image_candidates(document: &Html, base: &Url) -> Vec<(Url, Option<u32>)> {
+    let Ok(selector) = Selector::parse("img, source") else {
+        return Vec::new();
+    };
+    let mut candidates = Vec::new();
 
     for el in document.select(&selector) {
-        let Some(srcset) = el.value().attr("srcset") else {
+        let declared_width = el
+            .value()
+            .attr("width")
+            .and_then(|width| width.trim().parse::<u32>().ok());
+        for attr in ["srcset", "data-srcset"] {
+            let Some(srcset) = el.value().attr(attr) else {
+                continue;
+            };
+            for (raw, width) in parse_srcset(srcset) {
+                if let Ok(url) = base.join(raw)
+                    && matches!(url.scheme(), "http" | "https")
+                {
+                    candidates.push((url, width));
+                }
+            }
+        }
+        // A `<source>` inside `<video>` or `<audio>` also has a `src`; only an
+        // `<img>` uses it for a still.
+        if el.value().name() != "img" {
             continue;
-        };
-        for (raw, width) in parse_srcset(srcset) {
-            let Ok(url) = base.join(raw) else {
-                continue;
-            };
-            if !matches!(url.scheme(), "http" | "https") || !same_image(&url, &target) {
-                continue;
-            }
-            // Pages often list one `source[srcset]` per media query with a
-            // single URL and no descriptor (How-To Geek does), but the CDN
-            // query still carries the width, so use it as the hint.
-            let Some(width) = width.or_else(|| image_width_hint(url.as_str(), None)) else {
-                continue;
-            };
-            let url = url.to_string();
-            if width <= max_width && fitting.as_ref().is_none_or(|(best, _)| width > *best) {
-                fitting = Some((width, url.clone()));
-            }
-            if narrowest.as_ref().is_none_or(|(best, _)| width < *best) {
-                narrowest = Some((width, url));
+        }
+        for attr in ["src", "data-src"] {
+            if let Some(raw) = el.value().attr(attr)
+                && let Ok(url) = base.join(raw)
+                && matches!(url.scheme(), "http" | "https")
+            {
+                candidates.push((url, declared_width));
             }
         }
     }
 
+    candidates
+}
+
+fn pick_image_variant(
+    candidates: &[(Url, Option<u32>)],
+    target: &Url,
+    max_width: u32,
+    same: impl Fn(&Url, &Url) -> bool,
+) -> Option<String> {
+    let mut fitting: Option<(u32, String)> = None;
+    let mut narrowest: Option<(u32, String)> = None;
+
+    for (url, width) in candidates {
+        // The original itself says nothing about a smaller copy.
+        if url == target || !same(url, target) {
+            continue;
+        }
+        let width = *width;
+        // Pages often list one `source[srcset]` per media query with a single
+        // URL and no descriptor (How-To Geek does), but the CDN query still
+        // carries the width, so use it as the hint.
+        let Some(width) = width.or_else(|| image_width_hint(url.as_str(), None)) else {
+            continue;
+        };
+        let url = url.to_string();
+        if width <= max_width && fitting.as_ref().is_none_or(|(best, _)| width > *best) {
+            fitting = Some((width, url.clone()));
+        }
+        if narrowest.as_ref().is_none_or(|(best, _)| width < *best) {
+            narrowest = Some((width, url));
+        }
+    }
+
     fitting.or(narrowest).map(|(_, url)| url)
+}
+
+/// Picks the widest variant of `image_url` advertised by the article page that
+/// is at most `max_width`, else the narrowest one available. A candidate's width
+/// comes from its `srcset` descriptor, its `width` attribute, or the CDN
+/// `width`/`w` query. Candidates are matched by path, so query variants such as
+/// `?resize=300,200` count as the same image, then by file name, which catches
+/// style-directory copies such as `/styles/<style>/public/…/<name>.jpg`.
+/// Size-suffixed file names (`-300x200.jpg`) are not detected.
+pub fn scrape_image_variant_from_html(html: &str, page_url: &str, image_url: &str, max_width: u32) -> Option<String> {
+    let base = Url::parse(page_url).ok()?;
+    let target = Url::parse(image_url).ok()?;
+    let document = Html::parse_document(html);
+    let candidates = page_image_candidates(&document, &base);
+
+    pick_image_variant(&candidates, &target, max_width, same_image)
+        .or_else(|| pick_image_variant(&candidates, &target, max_width, same_image_file_name))
 }
 
 /// Splits a `srcset` the way HTML does: the URL runs to the next whitespace and
@@ -693,6 +753,76 @@ mod tests {
 
         assert_eq!(
             scrape_image_variant_from_html(html, "https://example.com/post/1", "https://example.com/a.jpg", 400,),
+            None
+        );
+    }
+
+    #[test]
+    fn finds_a_style_directory_variant_by_file_name() {
+        let html = r#"<article>
+            <img src="/sites/default/files/styles/news_article__download/public/download/202612/photo.jpg?itok=abc"
+                 width="270" height="180">
+        </article>"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(
+                html,
+                "https://example.com/2026/story",
+                "https://example.com/sites/default/files/images/202612/photo.jpg",
+                400,
+            )
+            .as_deref(),
+            Some(
+                "https://example.com/sites/default/files/styles/news_article__download/public/download/202612/photo.jpg?itok=abc"
+            )
+        );
+    }
+
+    #[test]
+    fn reads_a_lazy_loaded_style_directory_variant() {
+        let html = r#"<img src="/placeholder.jpg" data-src="/styles/gallery/public/202612/photo.jpg?itok=x"
+             width="270" height="180">"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(
+                html,
+                "https://example.com/2026/story",
+                "https://example.com/images/202612/photo.jpg",
+                400,
+            )
+            .as_deref(),
+            Some("https://example.com/styles/gallery/public/202612/photo.jpg?itok=x")
+        );
+    }
+
+    #[test]
+    fn prefers_a_srcset_variant_over_a_same_name_copy() {
+        let html = r#"<img src="/thumb/photo.jpg" width="120">
+            <img srcset="/uploads/photo.jpg 800w, /uploads/photo.jpg?w=300 300w">"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(
+                html,
+                "https://example.com/post/1",
+                "https://example.com/uploads/photo.jpg",
+                400,
+            )
+            .as_deref(),
+            Some("https://example.com/uploads/photo.jpg?w=300")
+        );
+    }
+
+    #[test]
+    fn never_returns_the_original_as_its_own_variant() {
+        let html = r#"<img src="/uploads/photo.jpg" width="8256">"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(
+                html,
+                "https://example.com/post/1",
+                "https://example.com/uploads/photo.jpg",
+                400,
+            ),
             None
         );
     }
