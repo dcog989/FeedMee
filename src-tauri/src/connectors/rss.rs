@@ -89,7 +89,7 @@ const FEED_PATH_CANDIDATES: &[&str] = &[
 ];
 
 fn parse_feed(content: &[u8], feed_url: &str) -> Option<FetchedFeed> {
-    let feed = feed_rs::parser::parse(Cursor::new(content)).ok()?;
+    let feed = parse_document(content).ok()?;
     let title = feed
         .title
         .as_ref()
@@ -101,6 +101,121 @@ fn parse_feed(content: &[u8], feed_url: &str) -> Option<FetchedFeed> {
         articles: entries_to_articles(&feed.entries, 0, feed_url),
         cursor: None,
     })
+}
+
+/// Parse a feed document, retrying without empty Atom text elements when the
+/// first attempt fails.
+///
+/// feed-rs 3.1 rejects a valid Atom `<summary></summary>` (or a title holding
+/// only whitespace) with "missing text" and abandons the whole document.
+/// Jacobin's feed carries exactly that on some entries.
+fn parse_document(content: &[u8]) -> Result<feed_rs::model::Feed, String> {
+    let error = match feed_rs::parser::parse(Cursor::new(content)) {
+        Ok(feed) => return Ok(feed),
+        Err(error) => error,
+    };
+    let Some(cleaned) = std::str::from_utf8(content).ok().and_then(strip_empty_atom_text) else {
+        return Err(error.to_string());
+    };
+    feed_rs::parser::parse(Cursor::new(cleaned.as_bytes())).map_err(|e| e.to_string())
+}
+
+/// Atom text elements that feed-rs rejects when they are empty.
+const ATOM_TEXT_ELEMENTS: &[&str] = &["title", "subtitle", "summary", "rights"];
+
+/// Remove empty Atom text elements, returning the rewritten document, or `None`
+/// when there is nothing to remove.
+///
+/// shortcut: only `atom:` prefixed elements are recognised, upgrade when a feed
+/// uses another namespace prefix.
+fn strip_empty_atom_text(xml: &str) -> Option<String> {
+    let mut cleaned = xml.to_string();
+    let mut removed = false;
+    for name in ATOM_TEXT_ELEMENTS {
+        removed |= strip_empty_element(&mut cleaned, name);
+    }
+    removed.then_some(cleaned)
+}
+
+fn strip_empty_element(xml: &mut String, name: &str) -> bool {
+    let mut removed = false;
+    let mut from = 0;
+    while let Some(range) = find_opening_tag(xml, name, from) {
+        let (tag_start, content_start) = (range.start, range.end);
+        if xml[range].ends_with("/>") {
+            xml.replace_range(tag_start..content_start, "");
+            removed = true;
+            from = tag_start;
+            continue;
+        }
+        let Some((close_start, close_end)) = find_closing_tag(xml, name, content_start) else {
+            break;
+        };
+        if xml[content_start..close_start].trim().is_empty() {
+            xml.replace_range(tag_start..close_end, "");
+            removed = true;
+            from = tag_start;
+        } else {
+            from = close_end;
+        }
+    }
+    removed
+}
+
+/// Byte range of the first `<name …>` (or `<atom:name …>`) at or after `from`,
+/// including the closing `>`.
+fn find_opening_tag(xml: &str, name: &str, from: usize) -> Option<std::ops::Range<usize>> {
+    let mut cursor = from;
+    while let Some(offset) = xml[cursor..].find('<') {
+        let start = cursor + offset;
+        let inner = &xml[start + 1..];
+        let inner = inner.strip_prefix("atom:").unwrap_or(inner);
+        if inner
+            .strip_prefix(name)
+            .is_some_and(|after| after.starts_with(|c: char| c == '>' || c == '/' || c.is_whitespace()))
+        {
+            let Some(end) = tag_end(xml, start) else {
+                break;
+            };
+            return Some(start..end + 1);
+        }
+        cursor = start + 1;
+    }
+    None
+}
+
+/// Byte range of the first `</name>` (or `</atom:name>`) at or after `from`.
+fn find_closing_tag(xml: &str, name: &str, from: usize) -> Option<(usize, usize)> {
+    let mut cursor = from;
+    while let Some(offset) = xml[cursor..].find("</") {
+        let start = cursor + offset;
+        let inner = &xml[start + 2..];
+        let inner = inner.strip_prefix("atom:").unwrap_or(inner);
+        if inner
+            .strip_prefix(name)
+            .is_some_and(|after| after.trim_start().starts_with('>'))
+        {
+            let end = tag_end(xml, start)?;
+            return Some((start, end + 1));
+        }
+        cursor = start + 2;
+    }
+    None
+}
+
+/// Index of the `>` closing the tag at `start`, ignoring `>` inside quotes.
+fn tag_end(xml: &str, start: usize) -> Option<usize> {
+    let mut quote = None;
+    for (offset, character) in xml[start..].char_indices() {
+        match quote {
+            Some(open) if character == open => quote = None,
+            Some(_) => {},
+            None if character == '"' || character == '\'' => quote = Some(character),
+            None if character == '>' => return Some(start + offset),
+            None => {},
+        }
+    }
+    None
 }
 
 async fn fetch_feed(client: &reqwest::Client, url: &str) -> Option<FetchedFeed> {
@@ -354,7 +469,7 @@ async fn refresh_rss_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Res
 
             let content = super::read_body(response).await?;
 
-            match feed_rs::parser::parse(Cursor::new(content)) {
+            match parse_document(&content) {
                 Ok(feed) => {
                     debug!("refresh_rss_feed: feed_id={}, {} entries", feed_id, feed.entries.len());
 
@@ -674,6 +789,40 @@ mod tests {
 
         assert_eq!(feed.articles[0].guid, "https://example.com/one");
         assert_eq!(feed.articles[1].guid, "https://example.com/two");
+    }
+
+    #[test]
+    fn empty_atom_text_elements_do_not_fail_the_feed() {
+        let xml = r#"<?xml version="1.0"?>
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:atom="http://www.w3.org/2005/Atom">
+            <title>Jacobin</title>
+            <subtitle type="text"></subtitle>
+            <entry>
+                <id>https://example.com/one</id>
+                <title>One</title>
+                <link rel="alternate" href="https://example.com/one"/>
+                <summary type="text"></summary>
+            </entry>
+            <entry>
+                <id>https://example.com/two</id>
+                <title>Two</title>
+                <link rel="alternate" href="https://example.com/two"/>
+                <atom:summary/>
+            </entry>
+            <entry>
+                <id>https://example.com/three</id>
+                <title>Three</title>
+                <link rel="alternate" href="https://example.com/three"/>
+                <summary>Keep me</summary>
+            </entry>
+            </feed>"#;
+
+        let feed = parse_feed(xml.as_bytes(), "https://example.com/feed").expect("feed should parse");
+
+        assert_eq!(feed.articles.len(), 3);
+        assert_eq!(feed.articles[0].title, "One");
+        assert_eq!(feed.articles[1].title, "Two");
+        assert_eq!(feed.articles[2].summary, "Keep me");
     }
 
     #[test]
