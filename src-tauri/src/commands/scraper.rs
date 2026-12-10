@@ -173,9 +173,11 @@ fn same_image(a: &Url, b: &Url) -> bool {
 }
 
 /// Picks the widest `srcset` candidate of the same image that is at most
-/// `max_width`, else the narrowest one available. Candidates are matched by
-/// path, so query variants such as `?resize=300,200` count as the same image;
-/// path-based variants (`-300x200.jpg`) are not detected.
+/// `max_width`, else the narrowest one available. A candidate's width comes from
+/// its descriptor or, when the page lists a bare URL per media query, from the
+/// CDN `width`/`w` query. Candidates are matched by path, so query variants such
+/// as `?resize=300,200` count as the same image; path-based variants
+/// (`-300x200.jpg`) are not detected.
 pub fn scrape_image_variant_from_html(html: &str, page_url: &str, image_url: &str, max_width: u32) -> Option<String> {
     let base = Url::parse(page_url).ok()?;
     let target = Url::parse(image_url).ok()?;
@@ -190,15 +192,18 @@ pub fn scrape_image_variant_from_html(html: &str, page_url: &str, image_url: &st
             continue;
         };
         for (raw, width) in parse_srcset(srcset) {
-            let Some(width) = width else {
-                continue;
-            };
             let Ok(url) = base.join(raw) else {
                 continue;
             };
             if !matches!(url.scheme(), "http" | "https") || !same_image(&url, &target) {
                 continue;
             }
+            // Pages often list one `source[srcset]` per media query with a
+            // single URL and no descriptor (How-To Geek does), but the CDN
+            // query still carries the width, so use it as the hint.
+            let Some(width) = width.or_else(|| image_width_hint(url.as_str(), None)) else {
+                continue;
+            };
             let url = url.to_string();
             if width <= max_width && fitting.as_ref().is_none_or(|(best, _)| width > *best) {
                 fitting = Some((width, url.clone()));
@@ -244,6 +249,20 @@ fn parse_srcset(srcset: &str) -> Vec<(&str, Option<u32>)> {
     }
 
     candidates
+}
+
+/// Best-effort width for an image: a declared width when the source states one,
+/// else the `width`/`w` query parameter used by common image CDNs.
+pub(crate) fn image_width_hint(url: &str, declared: Option<u32>) -> Option<u32> {
+    if declared.is_some() {
+        return declared;
+    }
+    Url::parse(url).ok().and_then(|parsed| {
+        parsed
+            .query_pairs()
+            .find(|(key, _)| key == "width" || key == "w")
+            .and_then(|(_, value)| value.parse::<u32>().ok())
+    })
 }
 
 /// Stable 64-bit FNV-1a key, used for placeholder ids and cache file names.
@@ -643,6 +662,27 @@ mod tests {
             scrape_image_variant_from_html(html, "https://example.com/post/1", "https://example.com/a.jpg", 400,)
                 .as_deref(),
             Some("https://example.com/a.jpg?w=600")
+        );
+    }
+
+    #[test]
+    fn reads_the_width_from_the_query_when_a_srcset_has_no_descriptor() {
+        let html = r#"<picture>
+            <source srcset="/uploads/photo.jpg?w=600&h=338&dpr=2" media="(max-width: 480px)">
+            <source srcset="/uploads/photo.jpg?w=1600&h=900&dpr=1" media="(min-width: 481px)">
+            <source srcset="/uploads/photo.jpg?w=120&h=80&dpr=2" media="(max-width: 767px)">
+            <img src="/uploads/photo.jpg?w=1600" alt="">
+        </picture>"#;
+
+        assert_eq!(
+            scrape_image_variant_from_html(
+                html,
+                "https://example.com/post/1",
+                "https://example.com/uploads/photo.jpg",
+                400,
+            )
+            .as_deref(),
+            Some("https://example.com/uploads/photo.jpg?w=120&h=80&dpr=2")
         );
     }
 

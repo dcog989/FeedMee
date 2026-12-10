@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use scraper::{Html, Selector};
 
-use crate::commands::scraper::scrape_articles_from_page;
+use crate::commands::scraper::{backfill_og_images, scrape_articles_from_page};
 use crate::{AppState, db, models::Article};
 
 use super::{FeedConnector, FetchedFeed, FetchedPage, decode_html};
@@ -65,11 +65,34 @@ pub fn extract_page_title(html: &str, fallback_url: &str) -> String {
         .unwrap_or_else(|| fallback_url.to_string())
 }
 
-fn scrape_and_insert(html: &str, page_url: &str, feed_id: i64, state: &AppState) -> Result<usize, String> {
-    let articles = scrape_page(html, page_url, feed_id);
-    let cutoff = state.article_retention_cutoff();
-    let mut conn = state.db.lock().unwrap();
-    db::batch_insert_articles(&mut conn, &articles, cutoff).map_err(|e| e.to_string())
+/// A website feed stores only links, so its articles have no image until their
+/// page is read for an `og:image`. Every lookup is a network request, so one
+/// refresh fills the newest `BACKFILL_LIMIT` rows missing one; older rows follow
+/// on later refreshes. Rows already probed in this session are skipped, so a
+/// page without an image cannot block the ones behind it.
+async fn backfill_stored_page_images(state: &AppState, feed_id: i64) -> Result<(), String> {
+    let mut articles = {
+        let conn = state.db.lock().unwrap();
+        db::get_articles_missing_images(&conn, feed_id).map_err(|e| e.to_string())?
+    };
+    {
+        let attempted = state.og_image_attempted.lock().unwrap();
+        articles.retain(|article| !attempted.contains(&article.url));
+    }
+    articles.truncate(super::BACKFILL_LIMIT);
+    if articles.is_empty() {
+        return Ok(());
+    }
+
+    backfill_og_images(state, &mut articles, |article| article.image_url.is_empty()).await;
+
+    let conn = state.db.lock().unwrap();
+    for article in articles.iter().filter(|article| !article.image_url.is_empty()) {
+        if let Err(e) = db::set_article_image(&conn, feed_id, &article.url, &article.image_url) {
+            log::error!("Failed to store image for {}: {}", article.url, e);
+        }
+    }
+    Ok(())
 }
 
 async fn refresh_website_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Result<i64, String> {
@@ -83,7 +106,13 @@ async fn refresh_website_feed(feed_url: &str, feed_id: i64, state: &AppState) ->
     let bytes = super::read_body(response).await?;
     let html = decode_html(&bytes, charset.as_deref());
 
-    let _ = scrape_and_insert(&html, feed_url, feed_id, state)?;
+    let articles = scrape_page(&html, feed_url, feed_id);
+    let cutoff = state.article_retention_cutoff();
+    {
+        let mut conn = state.db.lock().unwrap();
+        db::batch_insert_articles(&mut conn, &articles, cutoff).map_err(|e| e.to_string())?;
+    }
+    backfill_stored_page_images(state, feed_id).await?;
 
     let conn = state.db.lock().unwrap();
     Ok(db::get_feed_unread_count(&conn, feed_id).unwrap_or(0))

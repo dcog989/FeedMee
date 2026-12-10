@@ -184,6 +184,28 @@ impl<'a> ArticleInserter<'a> {
     }
 }
 
+/// Articles of one feed that still have no image, newest first. Website feeds
+/// store only links, so these are the rows whose page still has to be read for
+/// an `og:image`.
+pub fn get_articles_missing_images(conn: &Connection, feed_id: i64) -> Result<Vec<Article>> {
+    let sql = format!(
+        "SELECT {ARTICLE_COLUMNS}
+         FROM articles a WHERE a.feed_id = ?1 AND a.image_url = ''
+         ORDER BY a.timestamp DESC, a.id DESC"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    map_articles(&mut stmt, params![feed_id])
+}
+
+/// Stores an image found by a page lookup, unless another writer filled it
+/// first.
+pub fn set_article_image(conn: &Connection, feed_id: i64, url: &str, image_url: &str) -> Result<usize> {
+    conn.execute(
+        "UPDATE articles SET image_url = ?1 WHERE feed_id = ?2 AND url = ?3 AND image_url = ''",
+        params![image_url, feed_id, url],
+    )
+}
+
 /// Stored image URLs for the fetched batch, keyed by article URL. Only the
 /// batch is looked up, so a refresh never loads every URL the feed has stored.
 pub fn get_stored_image_urls(conn: &Connection, feed_id: i64, urls: &[String]) -> Result<HashMap<String, String>> {

@@ -6,7 +6,7 @@ use log::{debug, error};
 use scraper::{Html, Selector};
 use url::Url;
 
-use crate::commands::scraper::{backfill_og_images, short_hash};
+use crate::commands::scraper::{backfill_og_images, image_width_hint, short_hash};
 use crate::{AppState, db, models::Article};
 
 use super::{FeedConnector, FetchedFeed, FetchedPage};
@@ -280,20 +280,6 @@ fn resolve_image(entry: &feed_rs::model::Entry, article_url: &str) -> (String, b
     (String::new(), false)
 }
 
-/// Best-effort width for an image: the feed's declared `media:content` width,
-/// falling back to a `width`/`w` query parameter used by common image CDNs.
-fn image_width_hint(url: &str, declared: Option<u32>) -> Option<u32> {
-    if declared.is_some() {
-        return declared;
-    }
-    Url::parse(url).ok().and_then(|parsed| {
-        parsed
-            .query_pairs()
-            .find(|(key, _)| key == "width" || key == "w")
-            .and_then(|(_, value)| value.parse::<u32>().ok())
-    })
-}
-
 fn compute_placeholder_url(feed_url: &str, entry: &feed_rs::model::Entry) -> String {
     let key = if !entry.id.is_empty() {
         entry.id.clone()
@@ -436,8 +422,9 @@ fn strip_tracking_params(url: &str) -> String {
 mod tests {
     use super::{
         MIN_ACCEPTABLE_IMAGE_WIDTH, candidate_feed_urls, discover_rss_feed_url, entries_to_articles,
-        image_needs_upgrade, image_width_hint, media_is_image, parse_feed,
+        image_needs_upgrade, media_is_image, parse_feed,
     };
+    use crate::commands::scraper::image_width_hint;
     use feed_rs::model::{Entry, Person};
 
     fn person(name: Option<&str>, email: Option<&str>) -> Person {

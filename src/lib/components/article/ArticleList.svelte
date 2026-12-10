@@ -102,9 +102,19 @@ function observeThumbnails(node: HTMLElement, opts: { article: Article; thumbnai
     }
   };
   setup(opts.article, opts.thumbnailSize);
+  let imageUrl = opts.article.image_url;
   return {
     update(next: { article: Article; thumbnailSize: number }) {
+      // A refresh can backfill an image for a card already on screen.
+      const imageChanged = next.article.image_url !== imageUrl;
+      imageUrl = next.article.image_url;
       setup(next.article, next.thumbnailSize);
+      // Re-observing an observed node is a no-op, so cycle it to get a fresh
+      // callback for the new image URL.
+      if (imageChanged && next.thumbnailSize > 0) {
+        thumbnailObserver?.unobserve(node);
+        thumbnailObserver?.observe(node);
+      }
     },
     destroy() {
       thumbnailObserver?.unobserve(node);
