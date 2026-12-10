@@ -22,7 +22,7 @@
     "update": "bun update --latest && cd src-tauri && cargo upgrade && cargo update --verbose"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.88.0",
+    "@lucide/svelte": "^1.89.0",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
@@ -31,17 +31,17 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "jsdom": "^31.0.1",
-    "lefthook": "^2.3.1",
+    "jsdom": "^31.1.0",
+    "lefthook": "^2.3.2",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "imports": {
