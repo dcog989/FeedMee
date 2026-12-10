@@ -652,6 +652,7 @@ mod tests {
                 author: String::new(),
                 summary: String::new(),
                 url: url.to_string(),
+                guid: url.to_string(),
                 image_url: String::new(),
                 image_low_res: false,
                 timestamp: 1,

@@ -10,7 +10,7 @@ pub const SAVED_FEED_ID: i64 = 0;
 
 /// Schema batches in application order. `PRAGMA user_version` records how many
 /// have run, so existing batches must never be edited — append a new one.
-pub(crate) const MIGRATIONS: &[&str] = &[BASELINE_SCHEMA, UNIQUE_TAG_NAMES, FEED_ICON_URL];
+pub(crate) const MIGRATIONS: &[&str] = &[BASELINE_SCHEMA, UNIQUE_TAG_NAMES, FEED_ICON_URL, ARTICLE_GUID];
 
 /// Sites increasingly serve a blank `/favicon.ico` and declare the real icon in
 /// the page, so the resolved icon URL is stored with the feed.
@@ -105,6 +105,49 @@ pub(super) const BASELINE_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS folders (
         INSERT OR IGNORE INTO folders (id, name) VALUES (0, '');
         INSERT OR IGNORE INTO feeds (id, name, url, folder_id, has_error, feed_type)
             VALUES (0, 'Saved', 'feedmee:saved', 0, 0, 'rss');";
+
+/// Articles are deduplicated by the feed's stable id: links from member or
+/// signed feeds can carry a rotating credential, which made every regeneration
+/// a "new" URL. Rows from before this column are identified by their URL, so
+/// first collapse the copies already stored. A feed republishes one title with
+/// one publication time, hence the group key; undated rows (timestamp 0) are
+/// left alone because repeated titles there are common. Read/saved state and
+/// tags move to the kept row, the newest copy with the freshest link. The
+/// hidden Saved feed (feed_id 0) is skipped: it collects copies from deleted
+/// feeds, so equal titles there can be genuinely different articles.
+const ARTICLE_GUID: &str = "INSERT OR IGNORE INTO article_tags (article_id, tag_id)
+            SELECT (
+                SELECT MAX(k.id) FROM articles k
+                WHERE k.feed_id = a.feed_id AND k.title = a.title
+                  AND k.timestamp = a.timestamp
+            ), at.tag_id
+            FROM articles a
+            JOIN article_tags at ON at.article_id = a.id
+            WHERE a.timestamp > 0 AND a.feed_id != 0;
+        UPDATE articles SET is_read = 1
+            WHERE timestamp > 0 AND feed_id != 0
+              AND EXISTS (
+                  SELECT 1 FROM articles s
+                  WHERE s.feed_id = articles.feed_id AND s.title = articles.title
+                    AND s.timestamp = articles.timestamp AND s.is_read = 1
+              );
+        UPDATE articles SET is_saved = 1
+            WHERE timestamp > 0 AND feed_id != 0
+              AND EXISTS (
+                  SELECT 1 FROM articles s
+                  WHERE s.feed_id = articles.feed_id AND s.title = articles.title
+                    AND s.timestamp = articles.timestamp AND s.is_saved = 1
+              );
+        DELETE FROM articles
+            WHERE timestamp > 0 AND feed_id != 0
+              AND id NOT IN (
+                  SELECT MAX(id) FROM articles
+                  WHERE timestamp > 0 AND feed_id != 0
+                  GROUP BY feed_id, title, timestamp
+              );
+        ALTER TABLE articles ADD COLUMN guid TEXT NOT NULL DEFAULT '';
+        UPDATE articles SET guid = url;
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_articles_feed_guid ON articles(feed_id, guid);";
 
 pub fn init_db(conn: &mut Connection) -> Result<(), Box<dyn std::error::Error>> {
     info!("Initializing database");

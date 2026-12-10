@@ -7,7 +7,7 @@ use std::collections::HashMap;
 /// positional index, so every query must select exactly this list in order.
 const ARTICLE_COLUMNS: &str = "a.id, a.feed_id, a.title, a.author, a.summary, a.url, a.image_url, \
      a.timestamp, a.is_read, a.is_saved, \
-     EXISTS (SELECT 1 FROM article_tags WHERE article_id = a.id) AS has_tags";
+     EXISTS (SELECT 1 FROM article_tags WHERE article_id = a.id) AS has_tags, a.guid";
 
 /// Effective time for views that ask "what is new". Feeds without dates store
 /// `timestamp = 0`, which would otherwise hide them from Latest and Today; the
@@ -97,6 +97,7 @@ fn map_articles(stmt: &mut rusqlite::Statement, params: impl rusqlite::Params) -
             is_read: row.get(8)?,
             is_saved: row.get(9)?,
             has_tags: row.get::<_, i64>(10)? != 0,
+            guid: row.get(11)?,
         })
     })?
     .collect::<Result<Vec<Article>>>()
@@ -118,6 +119,7 @@ pub fn batch_insert_articles(conn: &mut Connection, articles: &[Article], cutoff
 /// operation instead of re-preparing on every row; drop before committing.
 struct ArticleInserter<'a> {
     insert: rusqlite::Statement<'a>,
+    update_url: rusqlite::Statement<'a>,
     update_image: rusqlite::Statement<'a>,
     update_summary: rusqlite::Statement<'a>,
     cutoff: Option<i64>,
@@ -128,18 +130,22 @@ impl<'a> ArticleInserter<'a> {
         Ok(Self {
             cutoff,
             insert: conn.prepare(
-                "INSERT INTO articles (feed_id, title, author, summary, url, image_url, timestamp, created_at, is_read, is_saved)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, CAST(strftime('%s','now') AS INTEGER), 0, 0)
-                 ON CONFLICT(feed_id, url) DO NOTHING",
+                "INSERT INTO articles (feed_id, guid, title, author, summary, url, image_url, timestamp, created_at, is_read, is_saved)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, CAST(strftime('%s','now') AS INTEGER), 0, 0)
+                 ON CONFLICT DO NOTHING",
+            )?,
+            update_url: conn.prepare(
+                "UPDATE articles SET url = ?1
+                 WHERE feed_id = ?2 AND guid = ?3 AND url IS NOT ?1",
             )?,
             update_image: conn.prepare(
                 "UPDATE articles SET image_url = ?1
-                 WHERE feed_id = ?2 AND url = ?3 AND (image_url = '' OR ?4)
+                 WHERE feed_id = ?2 AND guid = ?3 AND (image_url = '' OR ?4)
                    AND image_url IS NOT ?1",
             )?,
             update_summary: conn.prepare(
                 "UPDATE articles SET summary = ?1
-                 WHERE feed_id = ?2 AND url = ?3
+                 WHERE feed_id = ?2 AND guid = ?3
                    AND summary IS NOT ?1
                    AND (summary IS NULL OR summary = '' OR length(?1) >= length(summary))",
             )?,
@@ -157,6 +163,7 @@ impl<'a> ArticleInserter<'a> {
         }
         let inserted = self.insert.execute(params![
             article.feed_id,
+            article.guid,
             article.title,
             article.author,
             article.summary,
@@ -165,11 +172,15 @@ impl<'a> ArticleInserter<'a> {
             article.timestamp,
         ])?;
         if inserted == 0 {
+            // The link can change between refreshes while the identity stays;
+            // keep the newest one so signed links do not go stale.
+            self.update_url
+                .execute(params![article.url, article.feed_id, article.guid])?;
             if !article.image_url.is_empty() {
                 self.update_image.execute(params![
                     article.image_url,
                     article.feed_id,
-                    article.url,
+                    article.guid,
                     !article.image_low_res,
                 ])?;
             }
@@ -177,11 +188,33 @@ impl<'a> ArticleInserter<'a> {
                 // Only fill in or lengthen the summary; a shorter duplicate
                 // must not replace the stored copy.
                 self.update_summary
-                    .execute(params![article.summary, article.feed_id, article.url])?;
+                    .execute(params![article.summary, article.feed_id, article.guid])?;
             }
         }
         Ok(inserted)
     }
+}
+
+/// Gives rows stored before the `guid` column existed the identity the feed
+/// now supplies. Those rows kept `guid = url`, which a rotating link no longer
+/// matches, so a refresh would otherwise add one more copy of every article
+/// left over from the old deduplication. Call before looking rows up by guid.
+pub fn adopt_legacy_guids(conn: &Connection, articles: &[Article]) -> Result<()> {
+    let mut stmt = conn.prepare(
+        "UPDATE articles SET guid = ?1, url = ?2
+         WHERE feed_id = ?3 AND title = ?4 AND timestamp = ?5
+           AND timestamp > 0 AND guid = url AND guid <> ?1",
+    )?;
+    for article in articles.iter().filter(|a| a.guid != a.url && a.timestamp != 0) {
+        stmt.execute(params![
+            article.guid,
+            article.url,
+            article.feed_id,
+            article.title,
+            article.timestamp,
+        ])?;
+    }
+    Ok(())
 }
 
 /// Articles of one feed that still have no image, newest first. Website feeds
@@ -206,21 +239,21 @@ pub fn set_article_image(conn: &Connection, feed_id: i64, url: &str, image_url: 
     )
 }
 
-/// Stored image URLs for the fetched batch, keyed by article URL. Only the
+/// Stored image URLs for the fetched batch, keyed by article guid. Only the
 /// batch is looked up, so a refresh never loads every URL the feed has stored.
-pub fn get_stored_image_urls(conn: &Connection, feed_id: i64, urls: &[String]) -> Result<HashMap<String, String>> {
+pub fn get_stored_image_urls(conn: &Connection, feed_id: i64, guids: &[String]) -> Result<HashMap<String, String>> {
     // Chunked because SQLite caps the number of bound parameters.
     const CHUNK: usize = 500;
 
     let mut stored = HashMap::new();
-    for chunk in urls.chunks(CHUNK) {
+    for chunk in guids.chunks(CHUNK) {
         let placeholders = std::iter::repeat_n("?", chunk.len()).collect::<Vec<_>>().join(",");
-        let sql = format!("SELECT url, image_url FROM articles WHERE feed_id = ?1 AND url IN ({placeholders})");
+        let sql = format!("SELECT guid, image_url FROM articles WHERE feed_id = ?1 AND guid IN ({placeholders})");
         let mut stmt = conn.prepare(&sql)?;
 
         let mut values: Vec<&dyn rusqlite::ToSql> = Vec::with_capacity(chunk.len() + 1);
         values.push(&feed_id);
-        values.extend(chunk.iter().map(|url| url as &dyn rusqlite::ToSql));
+        values.extend(chunk.iter().map(|guid| guid as &dyn rusqlite::ToSql));
 
         let rows = stmt.query_map(values.as_slice(), |row| {
             Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))

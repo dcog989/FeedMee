@@ -34,6 +34,7 @@ mod tests {
             author: "Author".to_string(),
             summary: "Summary".to_string(),
             url: "https://example.com/article".to_string(),
+            guid: "https://example.com/article".to_string(),
             image_url: "https://example.com/image.jpg".to_string(),
             image_low_res: false,
             timestamp: 1000,
@@ -136,6 +137,7 @@ mod tests {
         let mut undated = sample_article(feed);
         undated.timestamp = 0;
         undated.url = "https://example.com/undated".to_string();
+        undated.guid = "https://example.com/undated".to_string();
         batch_insert_articles(&mut conn, &[undated], None).unwrap();
 
         conn.execute("UPDATE articles SET created_at = 1", []).unwrap();
@@ -172,16 +174,99 @@ mod tests {
     }
 
     #[test]
+    fn rotating_links_deduplicate_by_guid_and_keep_the_newest_url() {
+        let mut conn = test_conn();
+        let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
+
+        let mut first = sample_article(feed);
+        first.guid = "https://example.com/?p=1".to_string();
+        first.url = "https://example.com/post?access_token=first".to_string();
+        assert_eq!(batch_insert_articles(&mut conn, &[first], None).unwrap(), 1);
+
+        let mut second = sample_article(feed);
+        second.guid = "https://example.com/?p=1".to_string();
+        second.url = "https://example.com/post?access_token=second".to_string();
+        assert_eq!(batch_insert_articles(&mut conn, &[second], None).unwrap(), 0);
+
+        let articles = get_articles_for_feed(&conn, feed, 10, 0, true).unwrap();
+        assert_eq!(articles.len(), 1);
+        assert_eq!(articles[0].url, "https://example.com/post?access_token=second");
+    }
+
+    #[test]
+    fn legacy_rows_adopt_the_feed_guid_instead_of_duplicating() {
+        let mut conn = test_conn();
+        let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
+
+        let mut legacy = sample_article(feed);
+        legacy.url = "https://example.com/post?access_token=old".to_string();
+        legacy.guid = legacy.url.clone();
+        batch_insert_articles(&mut conn, &[legacy], None).unwrap();
+
+        let mut fresh = sample_article(feed);
+        fresh.guid = "https://example.com/?p=1".to_string();
+        fresh.url = "https://example.com/post?access_token=new".to_string();
+        adopt_legacy_guids(&conn, &[fresh.clone()]).unwrap();
+        assert_eq!(batch_insert_articles(&mut conn, &[fresh], None).unwrap(), 0);
+
+        let articles = get_articles_for_feed(&conn, feed, 10, 0, true).unwrap();
+        assert_eq!(articles.len(), 1);
+        assert_eq!(articles[0].url, "https://example.com/post?access_token=new");
+    }
+
+    #[test]
+    fn guid_migration_merges_existing_duplicates_and_keeps_state() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        for sql in &super::schema::MIGRATIONS[..3] {
+            conn.execute_batch(sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 3i64).unwrap();
+        let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
+
+        let insert = |url: &str, is_read: bool, is_saved: bool| {
+            conn.execute(
+                "INSERT INTO articles (feed_id, title, author, summary, url, timestamp, is_read, is_saved)
+                 VALUES (?1, 'Same title', '', '', ?2, 1000, ?3, ?4)",
+                rusqlite::params![feed, url, is_read, is_saved],
+            )
+            .unwrap();
+            conn.last_insert_rowid()
+        };
+        insert("https://example.com/post?access_token=one", false, false);
+        insert("https://example.com/post?access_token=two", true, false);
+        let kept = insert("https://example.com/post?access_token=three", false, true);
+        conn.execute("INSERT INTO tags (name) VALUES ('kept')", []).unwrap();
+        conn.execute(
+            "INSERT INTO article_tags (article_id, tag_id) SELECT ?1, id FROM tags",
+            rusqlite::params![kept],
+        )
+        .unwrap();
+
+        init_db(&mut conn).unwrap();
+
+        let articles = get_articles_for_feed(&conn, feed, 10, 0, true).unwrap();
+        assert_eq!(articles.len(), 1);
+        assert_eq!(articles[0].id, kept);
+        assert_eq!(articles[0].url, "https://example.com/post?access_token=three");
+        assert!(articles[0].is_read);
+        assert!(articles[0].is_saved);
+        assert!(articles[0].has_tags);
+    }
+
+    #[test]
     fn bulk_mark_read_spares_saved_and_tagged_articles() {
         let mut conn = test_conn();
         let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
 
         let mut plain = sample_article(feed);
         plain.url = "https://example.com/plain".to_string();
+        plain.guid = "https://example.com/plain".to_string();
         let mut saved = sample_article(feed);
         saved.url = "https://example.com/saved".to_string();
+        saved.guid = "https://example.com/saved".to_string();
         let mut tagged = sample_article(feed);
         tagged.url = "https://example.com/tagged".to_string();
+        tagged.guid = "https://example.com/tagged".to_string();
         batch_insert_articles(&mut conn, &[plain, saved, tagged], None).unwrap();
 
         let id_for = |url: &str| {
@@ -243,12 +328,16 @@ mod tests {
 
         let mut first = sample_article(busy);
         first.url = "https://example.com/one".to_string();
+        first.guid = "https://example.com/one".to_string();
         let mut second = sample_article(busy);
         second.url = "https://example.com/two".to_string();
+        second.guid = "https://example.com/two".to_string();
         let mut third = sample_article(quiet);
         third.url = "https://example.com/three".to_string();
+        third.guid = "https://example.com/three".to_string();
         let mut fourth = sample_article(root_feed);
         fourth.url = "https://example.com/four".to_string();
+        fourth.guid = "https://example.com/four".to_string();
         batch_insert_articles(&mut conn, &[first, second, third, fourth], None).unwrap();
 
         let read_id = get_articles_for_feed(&conn, busy, 10, 0, true).unwrap()[0].id;
@@ -318,14 +407,17 @@ mod tests {
         let mut expired = sample_article(feed);
         expired.timestamp = cutoff - 1;
         expired.url = "https://example.com/expired".to_string();
+        expired.guid = "https://example.com/expired".to_string();
 
         let mut current = sample_article(feed);
         current.timestamp = cutoff + 1;
         current.url = "https://example.com/current".to_string();
+        current.guid = "https://example.com/current".to_string();
 
         let mut undated = sample_article(feed);
         undated.timestamp = 0;
         undated.url = "https://example.com/undated".to_string();
+        undated.guid = "https://example.com/undated".to_string();
 
         let inserted = batch_insert_articles(&mut conn, &[expired, current, undated], Some(cutoff)).unwrap();
 
@@ -364,8 +456,10 @@ mod tests {
 
         let mut saved = sample_article(feed);
         saved.url = "https://example.com/saved".to_string();
+        saved.guid = "https://example.com/saved".to_string();
         let mut unsaved = sample_article(feed);
         unsaved.url = "https://example.com/unsaved".to_string();
+        unsaved.guid = "https://example.com/unsaved".to_string();
         batch_insert_articles(&mut conn, &[saved, unsaved], None).unwrap();
 
         let saved_id = get_articles_for_feed(&conn, feed, 10, 0, true)
@@ -565,10 +659,13 @@ mod tests {
 
         let mut plain = sample_article(feed);
         plain.url = "https://example.com/plain".to_string();
+        plain.guid = "https://example.com/plain".to_string();
         let mut saved = sample_article(feed);
         saved.url = "https://example.com/saved".to_string();
+        saved.guid = "https://example.com/saved".to_string();
         let mut tagged = sample_article(feed);
         tagged.url = "https://example.com/tagged".to_string();
+        tagged.guid = "https://example.com/tagged".to_string();
         batch_insert_articles(&mut conn, &[plain, saved, tagged], None).unwrap();
 
         let ids = article_ids(&conn, feed);
@@ -592,12 +689,16 @@ mod tests {
 
         let mut plain = sample_article(feed);
         plain.url = "https://example.com/plain".to_string();
+        plain.guid = "https://example.com/plain".to_string();
         let mut saved = sample_article(feed);
         saved.url = "https://example.com/saved".to_string();
+        saved.guid = "https://example.com/saved".to_string();
         let mut tagged = sample_article(feed);
         tagged.url = "https://example.com/tagged".to_string();
+        tagged.guid = "https://example.com/tagged".to_string();
         let mut other = sample_article(outside);
         other.url = "https://example.com/other-article".to_string();
+        other.guid = "https://example.com/other-article".to_string();
         batch_insert_articles(&mut conn, &[plain, saved, tagged, other], None).unwrap();
 
         let ids = article_ids(&conn, feed);
@@ -643,6 +744,7 @@ mod tests {
         let urls: Vec<String> = (0..501).map(|i| format!("https://example.com/{i}")).collect();
         let mut article = sample_article(feed);
         article.url = urls[500].clone();
+        article.guid = urls[500].clone();
         batch_insert_articles(&mut conn, &[article], None).unwrap();
 
         let stored = get_stored_image_urls(&conn, feed, &urls).unwrap();
@@ -724,8 +826,10 @@ mod tests {
         let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
         let mut only_kept = sample_article(feed);
         only_kept.url = "https://example.com/only-kept".to_string();
+        only_kept.guid = "https://example.com/only-kept".to_string();
         let mut also_tagged = sample_article(feed);
         also_tagged.url = "https://example.com/also-tagged".to_string();
+        also_tagged.guid = "https://example.com/also-tagged".to_string();
         batch_insert_articles(&mut conn, &[only_kept, also_tagged], None).unwrap();
 
         let ids = article_ids(&conn, feed);

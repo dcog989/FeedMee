@@ -228,7 +228,7 @@ fn delete_feed_rows(conn: &Connection, id: i64) -> Result<()> {
             "INSERT OR IGNORE INTO article_tags (article_id, tag_id)
              SELECT hidden.id, at.tag_id
              FROM articles kept
-             JOIN articles hidden ON hidden.feed_id = ?2 AND hidden.url = kept.url
+             JOIN articles hidden ON hidden.feed_id = ?2 AND hidden.guid = kept.guid
              JOIN article_tags at ON at.article_id = kept.id
              WHERE kept.feed_id = ?1 AND ({})",
             kept_articles("kept")
@@ -241,22 +241,22 @@ fn delete_feed_rows(conn: &Connection, id: i64) -> Result<()> {
     conn.execute(
         "UPDATE articles SET is_saved = 1
          WHERE feed_id = ?2
-           AND url IN (SELECT kept.url FROM articles kept WHERE kept.feed_id = ?1 AND kept.is_saved = 1)",
+           AND guid IN (SELECT kept.guid FROM articles kept WHERE kept.feed_id = ?1 AND kept.is_saved = 1)",
         params![id, SAVED_FEED_ID],
     )?;
     conn.execute(
         "UPDATE articles SET is_read = 1
          WHERE feed_id = ?2
-           AND url IN (SELECT kept.url FROM articles kept WHERE kept.feed_id = ?1 AND kept.is_read = 1)",
+           AND guid IN (SELECT kept.guid FROM articles kept WHERE kept.feed_id = ?1 AND kept.is_read = 1)",
         params![id, SAVED_FEED_ID],
     )?;
-    // The hidden copy already holds this URL; keep it so its saved and read
+    // The hidden copy already holds this guid; keep it so its saved and read
     // state survive, and drop the incoming duplicate.
     conn.execute(
         &format!(
             "DELETE FROM articles
              WHERE feed_id = ?1 AND ({})
-               AND url IN (SELECT hidden.url FROM articles hidden WHERE hidden.feed_id = ?2)",
+               AND guid IN (SELECT hidden.guid FROM articles hidden WHERE hidden.feed_id = ?2)",
             kept_articles("articles")
         ),
         params![id, SAVED_FEED_ID],

@@ -133,10 +133,17 @@ fn candidate_feed_urls(base_url: &Url) -> Vec<String> {
 }
 
 pub fn entries_to_articles(entries: &[feed_rs::model::Entry], feed_id: i64, feed_url: &str) -> Vec<Article> {
-    entries
+    let mut articles: Vec<Article> = entries
         .iter()
         .map(|entry| {
             let article_url = resolve_article_url(entry, feed_url);
+            // `<guid>`/Atom `<id>` is the feed's stable identity; links can
+            // carry a credential that changes on every regeneration.
+            let guid = if entry.id.is_empty() {
+                article_url.clone()
+            } else {
+                entry.id.clone()
+            };
 
             let (image_url, image_low_res) = resolve_image(entry, &article_url);
 
@@ -165,6 +172,7 @@ pub fn entries_to_articles(entries: &[feed_rs::model::Entry], feed_id: i64, feed
                     .or_else(|| entry.summary.as_ref().map(|s| s.content.clone()))
                     .unwrap_or_default(),
                 url: article_url,
+                guid,
                 image_url,
                 image_low_res,
                 timestamp: entry
@@ -178,7 +186,24 @@ pub fn entries_to_articles(entries: &[feed_rs::model::Entry], feed_id: i64, feed
                 has_tags: false,
             }
         })
-        .collect()
+        .collect();
+    disambiguate_shared_guids(&mut articles);
+    articles
+}
+
+/// A broken feed can stamp the same guid on every item. Such an id cannot
+/// identify one article, so fall back to the link for the affected entries and
+/// keep the old URL-based deduplication.
+fn disambiguate_shared_guids(articles: &mut [Article]) {
+    let mut counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    for article in articles.iter() {
+        *counts.entry(article.guid.clone()).or_default() += 1;
+    }
+    for article in articles.iter_mut() {
+        if counts.get(&article.guid).is_some_and(|count| *count > 1) {
+            article.guid = article.url.clone();
+        }
+    }
 }
 
 /// Images smaller than this are considered too low-resolution to render as a
@@ -335,10 +360,11 @@ async fn refresh_rss_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Res
 
                     let mut articles = entries_to_articles(&feed.entries, feed_id, feed_url);
 
-                    let batch_urls: Vec<String> = articles.iter().map(|a| a.url.clone()).collect();
                     let stored_images = {
                         let conn = state.db.lock().unwrap();
-                        db::get_stored_image_urls(&conn, feed_id, &batch_urls).map_err(|e| e.to_string())?
+                        db::adopt_legacy_guids(&conn, &articles).map_err(|e| e.to_string())?;
+                        let batch_guids: Vec<String> = articles.iter().map(|a| a.guid.clone()).collect();
+                        db::get_stored_image_urls(&conn, feed_id, &batch_guids).map_err(|e| e.to_string())?
                     };
 
                     // Feeds without any image need a page lookup; do those for
@@ -347,7 +373,7 @@ async fn refresh_rss_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Res
                     // session, so a page that now exposes one gets picked up.
                     let limit = articles.len().min(super::BACKFILL_LIMIT);
                     backfill_og_images(state, &mut articles[..limit], |a| {
-                        a.image_url.is_empty() && stored_images.get(&a.url).is_none_or(|stored| stored.is_empty())
+                        a.image_url.is_empty() && stored_images.get(&a.guid).is_none_or(|stored| stored.is_empty())
                     })
                     .await;
 
@@ -356,7 +382,7 @@ async fn refresh_rss_feed(feed_url: &str, feed_id: i64, state: &AppState) -> Res
                     // an article whose page has no larger image is retried, but
                     // an upgraded one is not fetched again.
                     backfill_og_images(state, &mut articles, |a| {
-                        image_needs_upgrade(a, stored_images.get(&a.url))
+                        image_needs_upgrade(a, stored_images.get(&a.guid))
                     })
                     .await;
 
@@ -616,6 +642,38 @@ mod tests {
         let html = r#"<link rel="alternate" type="application/feed+json" href="/feed.json">"#;
         let base = url::Url::parse("https://example.com/").unwrap();
         assert_eq!(discover_rss_feed_url(html, &base), None);
+    }
+
+    #[test]
+    fn guid_is_the_feed_id_not_the_rotating_link() {
+        let xml = r#"<?xml version="1.0"?>
+            <rss version="2.0"><channel><title>Member feed</title>
+            <item>
+                <title>One</title>
+                <link>https://example.com/one?access_token=rotates</link>
+                <guid>https://example.com/?p=1</guid>
+            </item>
+            </channel></rss>"#;
+        let feed = parse_feed(xml.as_bytes(), "https://example.com/feed").expect("feed should parse");
+        let article = &feed.articles[0];
+
+        assert_eq!(article.guid, "https://example.com/?p=1");
+        assert_eq!(article.url, "https://example.com/one?access_token=rotates");
+    }
+
+    #[test]
+    fn a_guid_shared_by_several_items_falls_back_to_the_link() {
+        let xml = r#"<?xml version="1.0"?>
+            <rss version="2.0"><channel><title>Broken guids</title>
+            <item><title>One</title><link>https://example.com/one</link>
+                <guid>https://example.com/feed</guid></item>
+            <item><title>Two</title><link>https://example.com/two</link>
+                <guid>https://example.com/feed</guid></item>
+            </channel></rss>"#;
+        let feed = parse_feed(xml.as_bytes(), "https://example.com/feed").expect("feed should parse");
+
+        assert_eq!(feed.articles[0].guid, "https://example.com/one");
+        assert_eq!(feed.articles[1].guid, "https://example.com/two");
     }
 
     #[test]

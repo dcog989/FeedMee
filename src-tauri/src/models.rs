@@ -8,6 +8,11 @@ pub struct Article {
     pub summary: String,
     pub author: String,
     pub url: String,
+    /// Stable identity supplied by the feed (`<guid>`/Atom `<id>`), falling
+    /// back to `url`. Some feeds append a rotating credential to the link, so
+    /// rows are deduplicated by this key instead of the URL.
+    #[serde(skip)]
+    pub guid: String,
     pub image_url: String,
     /// True when `image_url` comes from a feed-declared low-resolution source
     /// (e.g. a small `media:content` thumbnail) and should be upgraded via
@@ -62,6 +67,7 @@ mod tests {
             summary: "Summary".to_string(),
             author: "Author".to_string(),
             url: "https://example.com/a".to_string(),
+            guid: "https://example.com/a".to_string(),
             image_url: "https://example.com/a.png".to_string(),
             image_low_res: true,
             timestamp: 1000,
@@ -99,5 +105,6 @@ mod tests {
         let json = serde_json::to_value(article()).unwrap();
         assert_eq!(json["image_url"], "https://example.com/a.png");
         assert!(json.get("image_low_res").is_none());
+        assert!(json.get("guid").is_none());
     }
 }
