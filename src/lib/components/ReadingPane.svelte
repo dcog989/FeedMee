@@ -175,7 +175,7 @@ function getFeedDomain(feedId: number): string {
   {:else}
     <div class="empty-state">
       <p class="empty-hint">Select an article to start reading</p>
-      <img src="/feedmee.png" alt="" class="empty-logo">
+      <img src="/feedmee.svg" alt="" class="empty-logo">
     </div>
   {/if}
 </main>

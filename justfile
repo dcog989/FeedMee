@@ -140,9 +140,11 @@ format-staged *files:
     bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {{ files }}
 
 #----------------------------------------------------------------------
-# Regenerate the Tauri icons.
+# Regenerate the Tauri icons from the source SVG, dropping the unused Windows Store assets.
 icons:
-    bunx tauri icon src-tauri/icons/icon.png
+    #!/bin/sh
+    bunx tauri icon assets/feedmee.svg
+    rm -rf src-tauri/icons/android src-tauri/icons/ios src-tauri/icons/icon.icns src-tauri/icons/Square*Logo.png src-tauri/icons/StoreLogo.png
 
 #----------------------------------------------------------------------
 # Install dependencies from bun.lock and create Cargo.lock.

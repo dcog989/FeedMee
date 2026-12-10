@@ -65,7 +65,7 @@ async function saveLogLevel() {
     <button type="button" class="close-btn" onclick={onClose} aria-label="Close">
       <X size={18} />
     </button>
-    <img src="/feedmee.png" alt="FeedMee" class="logo">
+    <img src="/feedmee.svg" alt="FeedMee" class="logo">
     <h2>FeedMee</h2>
     <p class="tagline">The seriously fast feed reader.</p>
     <p class="version">Version: {appInfo.version}</p>
