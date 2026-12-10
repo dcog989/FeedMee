@@ -57,7 +57,7 @@ function focusOnMount(node: HTMLInputElement) {
   </label>
   <div class="field">
     <span id="feed-source-id-label">{isBluesky ? "Bluesky DID" : "URL"}</span>
-    <input aria-labelledby="feed-source-id-label" type="text" value={sourceId} disabled>
+    <input aria-labelledby="feed-source-id-label" type="text" value={sourceId} readonly>
   </div>
   <span class="field-note">The address is fixed — remove the feed and add it again to change the source.</span>
   <div class="field">
@@ -104,9 +104,10 @@ function focusOnMount(node: HTMLInputElement) {
   border-color: var(--bg-selected);
 }
 
-.field input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.field input[readonly] {
+  color: var(--text-secondary);
+  cursor: text;
+  user-select: text;
 }
 
 .field select {
