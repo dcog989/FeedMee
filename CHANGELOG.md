@@ -3,6 +3,19 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.27.1 - 2026-12-10
+#### Bug Fixes
+- (**articles**) dedupe feeds by guid instead of the rotating link - (75ed16b) - dcog989
+- (**rss**) parse Atom feeds with empty text elements - (631bb3a) - dcog989
+- (**thumbnails**) fill website feed images and read bare srcset widths - (a9180a3) - dcog989
+- (**ui**) make Edit Feed URL selectable - (098d1aa) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump the actions group with 2 updates - (cd0570f) - dependabot[bot]
+- (**template**) exclude .copier-answers.yml from yamlfmt - (e351c8a) - dcog989
+- updates - (8d3d060) - dcog989
+
+- - -
+
 ## v1.27.0 - 2026-12-05
 #### Features
 - (**reader**) copy article text and links from the reading pane - (c928d4a) - dcog989
