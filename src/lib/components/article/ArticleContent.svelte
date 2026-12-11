@@ -29,7 +29,7 @@ DOMPurify.addHook("afterSanitizeAttributes", (node: Element) => {
 <script lang="ts">
 import { CircleAlert } from "@lucide/svelte";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { hideTooltip, moveTooltip, showTooltip } from "#lib/actions/tooltip.svelte.js";
+import { hideTooltip, moveTooltip, scheduleTooltip } from "#lib/actions/tooltip.svelte.js";
 import { resolveHttpUrl } from "#lib/utils/articleContent.js";
 
 let {
@@ -62,7 +62,7 @@ function contentClicks(node: HTMLElement) {
   function onOver(e: MouseEvent) {
     const anchor = (e.target as HTMLElement | null)?.closest("a[href]");
     hoveredUrl = anchor?.getAttribute("href") ?? null;
-    if (hoveredUrl) showTooltip(e, hoveredUrl);
+    if (hoveredUrl) scheduleTooltip(e, hoveredUrl);
     else hideTooltip();
   }
 

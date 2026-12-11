@@ -10,12 +10,14 @@ export type TooltipText = string | (() => string);
 
 const CURSOR_OFFSET_X = 10;
 const CURSOR_OFFSET_Y = 15;
+// Long enough to not flash over content the pointer merely crosses.
+const SHOW_DELAY_MS = 750;
 
-export function showTooltip(e: MouseEvent, text: string) {
-  if (!text) return;
-  tooltipState.text = text;
-  tooltipState.visible = true;
-  moveTooltip(e);
+let showTimer: ReturnType<typeof setTimeout> | null = null;
+
+function cancelShow() {
+  if (showTimer) clearTimeout(showTimer);
+  showTimer = null;
 }
 
 export function moveTooltip(e: MouseEvent) {
@@ -23,7 +25,20 @@ export function moveTooltip(e: MouseEvent) {
   tooltipState.y = e.clientY + CURSOR_OFFSET_Y;
 }
 
+export function scheduleTooltip(e: MouseEvent, text: string) {
+  cancelShow();
+  if (!text) return;
+  // Track the pointer now; the hint appears at wherever it stopped.
+  moveTooltip(e);
+  showTimer = setTimeout(() => {
+    showTimer = null;
+    tooltipState.text = text;
+    tooltipState.visible = true;
+  }, SHOW_DELAY_MS);
+}
+
 export function hideTooltip() {
+  cancelShow();
   tooltipState.visible = false;
 }
 
@@ -31,7 +46,7 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
   const read = () => (typeof text === "function" ? text() : text);
 
   function onMouseEnter(e: MouseEvent) {
-    showTooltip(e, read());
+    scheduleTooltip(e, read());
   }
 
   function onMouseMove(e: MouseEvent) {
