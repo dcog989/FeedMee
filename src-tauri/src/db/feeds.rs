@@ -126,9 +126,9 @@ pub fn get_feed(conn: &Connection, feed_id: i64) -> Result<Feed> {
 }
 
 pub fn create_folder(conn: &Connection, name: &str) -> Result<i64> {
-    // Case-insensitive so "News" and "news" cannot become two folders. Enforced
-    // here, not by an index: folding duplicates already in a library would merge
-    // folders the user created, and every write goes through this module.
+    // Case-insensitive so "News" and "news" cannot become two, and to reuse the
+    // stored name; the unique index is the backstop for libraries written before
+    // this check.
     if let Some(id) = conn
         .query_row(
             "SELECT id FROM folders WHERE name = ?1 COLLATE NOCASE",

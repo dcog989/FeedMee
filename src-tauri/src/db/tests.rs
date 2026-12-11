@@ -931,6 +931,42 @@ fn migration_merges_case_variant_tags() {
 }
 
 #[test]
+fn migration_merges_case_variant_folders_and_keeps_their_feeds() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    // Built just before the folder index, so the duplicates the fold exists for
+    // can be inserted.
+    for sql in &super::schema::MIGRATIONS[..6] {
+        conn.execute_batch(sql).unwrap();
+    }
+    conn.pragma_update(None, "user_version", 6).unwrap();
+    conn.execute_batch(
+        "INSERT INTO folders (id, name) VALUES (10, 'News');
+         INSERT INTO folders (id, name) VALUES (11, 'news');
+         INSERT INTO folders (id, name) VALUES (12, 'Tech');
+         INSERT INTO feeds (id, name, url, folder_id) VALUES (20, 'A', 'https://example.com/a', 11);
+         INSERT INTO feeds (id, name, url, folder_id) VALUES (21, 'B', 'https://example.com/b', 12);
+         INSERT INTO feeds (id, name, url, folder_id) VALUES (22, 'C', 'https://example.com/c', 0);",
+    )
+    .unwrap();
+
+    init_db(&mut conn).unwrap();
+
+    let folder_of = |feed_id: i64| {
+        conn.query_row("SELECT folder_id FROM feeds WHERE id = ?1", [feed_id], |r| {
+            r.get::<_, i64>(0)
+        })
+        .unwrap()
+    };
+    assert_eq!(folder_of(20), 10);
+    assert_eq!(folder_of(21), 12);
+    assert_eq!(folder_of(22), 0);
+    let folders: i64 = conn
+        .query_row("SELECT COUNT(*) FROM folders WHERE id != 0", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(folders, 2);
+}
+
+#[test]
 fn null_timestamp_is_read_as_undated() {
     let conn = test_conn();
     let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();

@@ -17,6 +17,7 @@ pub(crate) const MIGRATIONS: &[&str] = &[
     ARTICLE_GUID,
     EFFECTIVE_TIME_INDEX,
     ARTICLE_TAG_INDEX,
+    UNIQUE_FOLDER_NAMES,
 ];
 
 /// Latest and Today filter and sort on the effective time, which no column
@@ -27,6 +28,29 @@ const EFFECTIVE_TIME_INDEX: &str = "CREATE INDEX IF NOT EXISTS idx_articles_effe
 /// `article_tags` is keyed `(article_id, tag_id)`, so dropping a tag could only
 /// find its links by scanning the whole table.
 const ARTICLE_TAG_INDEX: &str = "CREATE INDEX IF NOT EXISTS idx_article_tags_tag ON article_tags(tag_id);";
+
+/// Folder names are compared case-insensitively; libraries written before that
+/// check could hold "News" and "news". Move their feeds to the oldest folder of
+/// that name first, so the foreign keys survive the fold, then enforce it.
+const UNIQUE_FOLDER_NAMES: &str = "UPDATE feeds SET folder_id = (
+                SELECT MIN(keep.id)
+                FROM folders dup
+                JOIN folders keep ON keep.name = dup.name COLLATE NOCASE
+                WHERE dup.id = feeds.folder_id
+            )
+            WHERE folder_id IN (
+                SELECT dup.id FROM folders dup
+                WHERE EXISTS (
+                    SELECT 1 FROM folders older
+                    WHERE older.name = dup.name COLLATE NOCASE AND older.id < dup.id
+                )
+            );
+        DELETE FROM folders
+            WHERE EXISTS (
+                SELECT 1 FROM folders older
+                WHERE older.name = folders.name COLLATE NOCASE AND older.id < folders.id
+            );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_folders_name_nocase ON folders(name COLLATE NOCASE);";
 
 /// Sites increasingly serve a blank `/favicon.ico` and declare the real icon in
 /// the page, so the resolved icon URL is stored with the feed.
