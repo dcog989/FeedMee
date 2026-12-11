@@ -22,7 +22,7 @@
     "update": "bun update --latest && cd src-tauri && cargo upgrade && cargo update --verbose"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.89.0",
+    "@lucide/svelte": "^1.90.0",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
@@ -36,7 +36,7 @@
     "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "jsdom": "^31.1.0",
+    "jsdom": "^31.2.0",
     "lefthook": "^2.3.2",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
