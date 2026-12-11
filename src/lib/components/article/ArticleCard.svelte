@@ -62,7 +62,7 @@ function handleKeydown(e: KeyboardEvent) {
   {/if}
 
   <div class="card-body">
-    <span class="title" title={article.url}>{article.title}</span>
+    <span class="title" use:tooltip={article.url}>{article.title}</span>
 
     <div class="meta-line">
       <div class="meta-left">
