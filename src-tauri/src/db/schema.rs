@@ -255,8 +255,8 @@ pub fn retention_cutoff(retention_days: u64) -> Option<i64> {
     }
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_secs() as i64;
+        .map(|elapsed| elapsed.as_secs() as i64)
+        .unwrap_or_default();
     Some(now - retention_days as i64 * 86400)
 }
 
