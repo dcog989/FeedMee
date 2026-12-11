@@ -203,13 +203,19 @@ impl std::error::Error for UnsupportedSchema {}
 /// Applies pending `MIGRATIONS` entries in one transaction and records progress
 /// in `PRAGMA user_version`.
 fn migrate(conn: &mut Connection) -> Result<(), Box<dyn std::error::Error>> {
-    let applied: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-    let applied = usize::try_from(applied).unwrap_or(0);
+    let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    let applied = usize::try_from(version).unwrap_or(0);
+    if applied > MIGRATIONS.len() {
+        return Err(Box::new(UnsupportedSchema(version)));
+    }
+    // Pre-baseline libraries used their own counter, which overlaps the numbers
+    // this build uses, so the number cannot identify them. Their missing
+    // baseline columns can, at any version and however many migrations follow.
+    if applied > 0 && !has_baseline_schema(conn)? {
+        return Err(Box::new(UnsupportedSchema(version)));
+    }
     if applied == MIGRATIONS.len() {
         return Ok(());
-    }
-    if applied > MIGRATIONS.len() {
-        return Err(Box::new(UnsupportedSchema(applied as i64)));
     }
 
     let tx = conn.transaction()?;
@@ -219,6 +225,16 @@ fn migrate(conn: &mut Connection) -> Result<(), Box<dyn std::error::Error>> {
     tx.pragma_update(None, "user_version", MIGRATIONS.len() as i64)?;
     tx.commit()?;
     Ok(())
+}
+
+/// Whether the baseline ran: `articles.created_at` only exists from then on.
+fn has_baseline_schema(conn: &Connection) -> Result<bool> {
+    let matches: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM pragma_table_info('articles') WHERE name = 'created_at'",
+        [],
+        |r| r.get(0),
+    )?;
+    Ok(matches > 0)
 }
 
 pub fn run_vacuum(conn: &Connection) -> Result<()> {
