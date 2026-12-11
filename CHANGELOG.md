@@ -3,6 +3,13 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.27.3 - 2026-12-11
+#### Bug Fixes
+- (**db**) take a feed's corrected title and date on refresh - (3618e45) - dcog989
+- (**db**) fold case-variant folders onto one row - (d545748) - dcog989
+
+- - -
+
 ## v1.27.2 - 2026-12-11
 #### Bug Fixes
 - (**article**) match title URL tooltip to app tooltips and hide on right click - (139cfa6) - dcog989

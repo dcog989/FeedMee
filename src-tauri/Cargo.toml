@@ -1,6 +1,6 @@
 [package]
 name = "FeedMee"
-version = "1.27.2"
+version = "1.27.3"
 edition = "2024"
 rust-version = "1.100"
 description = "The seriously fast feed reader."
