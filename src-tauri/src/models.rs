@@ -1,5 +1,9 @@
 use serde::Serialize;
 
+/// Display title for a feed entry that carries none. Shared so the insert path
+/// can refuse to replace a stored title with it.
+pub const NO_TITLE: &str = "No Title";
+
 #[derive(Serialize, Clone, Debug)]
 pub struct Article {
     pub id: i64,

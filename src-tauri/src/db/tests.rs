@@ -1,5 +1,5 @@
 use super::*;
-use crate::models::Article;
+use crate::models::{Article, NO_TITLE};
 use rusqlite::Connection;
 
 fn test_conn() -> Connection {
@@ -160,6 +160,50 @@ fn duplicate_articles_upgrade_image_and_summary_without_duplicating() {
     assert_eq!(articles.len(), 1);
     assert_eq!(articles[0].image_url, "https://example.com/high.jpg");
     assert_eq!(articles[0].summary, "New");
+}
+
+#[test]
+fn duplicate_articles_take_a_corrected_title_and_timestamp() {
+    let mut conn = test_conn();
+    let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
+
+    let mut first = sample_article(feed);
+    first.title = "Old title".to_string();
+    first.timestamp = 1000;
+    assert_eq!(batch_insert_articles(&mut conn, &[first], None).unwrap(), 1);
+
+    let mut corrected = sample_article(feed);
+    corrected.title = "Corrected title".to_string();
+    corrected.timestamp = 2000;
+    assert_eq!(batch_insert_articles(&mut conn, &[corrected], None).unwrap(), 0);
+
+    let articles = get_articles_for_feed(&conn, feed, 10, 0, true).unwrap();
+    assert_eq!(articles.len(), 1);
+    assert_eq!(articles[0].title, "Corrected title");
+    assert_eq!(articles[0].timestamp, 2000);
+}
+
+#[test]
+fn duplicate_articles_keep_the_stored_title_and_date_when_the_feed_omits_them() {
+    let mut conn = test_conn();
+    let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();
+
+    batch_insert_articles(&mut conn, &[sample_article(feed)], None).unwrap();
+
+    // A feed that loses the title or the date between refreshes must not turn
+    // the stored article into an undated "No Title" one.
+    let mut stripped = sample_article(feed);
+    stripped.title = NO_TITLE.to_string();
+    stripped.timestamp = 0;
+    assert_eq!(batch_insert_articles(&mut conn, &[stripped], None).unwrap(), 0);
+
+    let mut empty = sample_article(feed);
+    empty.title = String::new();
+    assert_eq!(batch_insert_articles(&mut conn, &[empty], None).unwrap(), 0);
+
+    let articles = get_articles_for_feed(&conn, feed, 10, 0, true).unwrap();
+    assert_eq!(articles[0].title, "Title");
+    assert_eq!(articles[0].timestamp, 1000);
 }
 
 #[test]

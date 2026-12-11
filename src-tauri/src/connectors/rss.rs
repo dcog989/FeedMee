@@ -7,7 +7,7 @@ use scraper::{Html, Selector};
 use url::Url;
 
 use crate::commands::scraper::{backfill_og_images, image_width_hint, short_hash};
-use crate::{AppState, db, models::Article};
+use crate::{AppState, db, models::Article, models::NO_TITLE};
 
 use super::{FeedConnector, FetchedFeed, FetchedPage};
 
@@ -269,7 +269,7 @@ pub fn entries_to_articles(entries: &[feed_rs::model::Entry], feed_id: i64, feed
                     .title
                     .as_ref()
                     .map(|t| t.content.clone())
-                    .unwrap_or_else(|| "No Title".to_string()),
+                    .unwrap_or_else(|| NO_TITLE.to_string()),
                 author: entry
                     .authors
                     .first()

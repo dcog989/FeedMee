@@ -1,5 +1,5 @@
 use super::{SAVED_FEED_ID, kept_articles};
-use crate::models::Article;
+use crate::models::{Article, NO_TITLE};
 use rusqlite::{Connection, Result, params};
 use std::collections::HashMap;
 
@@ -122,6 +122,8 @@ struct ArticleInserter<'a> {
     update_url: rusqlite::Statement<'a>,
     update_image: rusqlite::Statement<'a>,
     update_summary: rusqlite::Statement<'a>,
+    update_title: rusqlite::Statement<'a>,
+    update_timestamp: rusqlite::Statement<'a>,
     cutoff: Option<i64>,
 }
 
@@ -151,6 +153,22 @@ impl<'a> ArticleInserter<'a> {
                    AND summary IS NOT ?1
                    AND (summary IS NULL OR summary = '' OR length(?1) >= length(summary))",
             )?,
+            // A feed correcting its own title replaces the stored one, unless it
+            // is the placeholder for a missing title.
+            update_title: conn.prepare(
+                "UPDATE articles SET title = ?1
+                 WHERE feed_id = ?2 AND guid = ?3
+                   AND title IS NOT ?1
+                   AND ?1 <> '' AND ?1 <> ?4",
+            )?,
+            // A corrected date replaces the stored one, but a feed that drops
+            // the date must not erase it.
+            update_timestamp: conn.prepare(
+                "UPDATE articles SET timestamp = ?1
+                 WHERE feed_id = ?2 AND guid = ?3
+                   AND timestamp IS NOT ?1
+                   AND ?1 > 0",
+            )?,
         })
     }
 
@@ -175,11 +193,13 @@ impl<'a> ArticleInserter<'a> {
         ])?;
         if inserted == 0 {
             // The link can change between refreshes while the identity stays;
-            // keep the newest one so signed links do not go stale. Title and
-            // timestamp stay as first stored: they are not identity, and
-            // rewriting them would reorder rows the user already scrolled past.
+            // keep the newest one so signed links do not go stale.
             self.update_url
                 .execute(params![article.url, article.feed_id, article.guid])?;
+            self.update_title
+                .execute(params![article.title, article.feed_id, article.guid, NO_TITLE])?;
+            self.update_timestamp
+                .execute(params![article.timestamp, article.feed_id, article.guid])?;
             if !article.image_url.is_empty() {
                 self.update_image.execute(params![
                     article.image_url,
