@@ -135,7 +135,9 @@ impl<'a> ArticleInserter<'a> {
                  ON CONFLICT DO NOTHING",
             )?,
             update_url: conn.prepare(
-                "UPDATE articles SET url = ?1
+                // A feed can attribute a stored link to another guid; the
+                // conflict target's row wins instead of aborting the batch.
+                "UPDATE OR IGNORE articles SET url = ?1
                  WHERE feed_id = ?2 AND guid = ?3 AND url IS NOT ?1",
             )?,
             update_image: conn.prepare(
@@ -173,7 +175,9 @@ impl<'a> ArticleInserter<'a> {
         ])?;
         if inserted == 0 {
             // The link can change between refreshes while the identity stays;
-            // keep the newest one so signed links do not go stale.
+            // keep the newest one so signed links do not go stale. Title and
+            // timestamp stay as first stored: they are not identity, and
+            // rewriting them would reorder rows the user already scrolled past.
             self.update_url
                 .execute(params![article.url, article.feed_id, article.guid])?;
             if !article.image_url.is_empty() {
@@ -203,7 +207,8 @@ pub fn adopt_legacy_guids(conn: &Connection, articles: &[Article]) -> Result<()>
     let mut stmt = conn.prepare(
         "UPDATE articles SET guid = ?1, url = ?2
          WHERE feed_id = ?3 AND title = ?4 AND timestamp = ?5
-           AND timestamp > 0 AND guid = url AND guid <> ?1",
+           AND timestamp > 0 AND guid = url AND guid <> ?1
+           AND NOT EXISTS (SELECT 1 FROM articles x WHERE x.feed_id = ?3 AND x.guid = ?1)",
     )?;
     for article in articles.iter().filter(|a| a.guid != a.url && a.timestamp != 0) {
         stmt.execute(params![
