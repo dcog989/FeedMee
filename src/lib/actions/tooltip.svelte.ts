@@ -8,29 +8,38 @@ export const tooltipState = $state({
 
 export type TooltipText = string | (() => string);
 
+const CURSOR_OFFSET_X = 10;
+const CURSOR_OFFSET_Y = 15;
+
+export function showTooltip(e: MouseEvent, text: string) {
+  if (!text) return;
+  tooltipState.text = text;
+  tooltipState.visible = true;
+  moveTooltip(e);
+}
+
+export function moveTooltip(e: MouseEvent) {
+  tooltipState.x = e.clientX + CURSOR_OFFSET_X;
+  tooltipState.y = e.clientY + CURSOR_OFFSET_Y;
+}
+
+export function hideTooltip() {
+  tooltipState.visible = false;
+}
+
 export function tooltip(node: HTMLElement, text: TooltipText) {
   const read = () => (typeof text === "function" ? text() : text);
 
   function onMouseEnter(e: MouseEvent) {
-    const value = read();
-    if (!value) return;
-    tooltipState.text = value;
-    tooltipState.visible = true;
-    updatePosition(e);
+    showTooltip(e, read());
   }
 
   function onMouseMove(e: MouseEvent) {
-    updatePosition(e);
+    moveTooltip(e);
   }
 
   function onMouseLeave() {
-    tooltipState.visible = false;
-  }
-
-  function updatePosition(e: MouseEvent) {
-    // Offset from cursor
-    tooltipState.x = e.clientX + 10;
-    tooltipState.y = e.clientY + 15;
+    hideTooltip();
   }
 
   node.addEventListener("mouseenter", onMouseEnter);
@@ -45,7 +54,7 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
       node.removeEventListener("mouseenter", onMouseEnter);
       node.removeEventListener("mousemove", onMouseMove);
       node.removeEventListener("mouseleave", onMouseLeave);
-      tooltipState.visible = false;
+      hideTooltip();
     },
   };
 }

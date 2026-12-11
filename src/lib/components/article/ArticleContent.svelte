@@ -3,8 +3,6 @@ import DOMPurify from "dompurify";
 
 DOMPurify.addHook("afterSanitizeAttributes", (node: Element) => {
   if (node.tagName === "A" && node.hasAttribute("href")) {
-    const href = node.getAttribute("href") || "";
-    node.setAttribute("title", href);
     node.setAttribute("target", "_blank");
     node.setAttribute("rel", "noopener noreferrer");
   }
@@ -31,6 +29,7 @@ DOMPurify.addHook("afterSanitizeAttributes", (node: Element) => {
 <script lang="ts">
 import { CircleAlert } from "@lucide/svelte";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { hideTooltip, moveTooltip, showTooltip } from "#lib/actions/tooltip.svelte.js";
 import { resolveHttpUrl } from "#lib/utils/articleContent.js";
 
 let {
@@ -56,10 +55,39 @@ function handleContentClick(e: MouseEvent) {
 // Action rather than onclick: keyboard activation of the sanitized links also
 // fires click, so the handler stays a plain listener and the div stays static.
 function contentClicks(node: HTMLElement) {
+  // The links come from sanitized feed HTML, so no Svelte action can be put on
+  // them: show the shared tooltip from one delegated listener instead.
+  let hoveredUrl: string | null = null;
+
+  function onOver(e: MouseEvent) {
+    const anchor = (e.target as HTMLElement | null)?.closest("a[href]");
+    hoveredUrl = anchor?.getAttribute("href") ?? null;
+    if (hoveredUrl) showTooltip(e, hoveredUrl);
+    else hideTooltip();
+  }
+
+  function onMove(e: MouseEvent) {
+    if (hoveredUrl) moveTooltip(e);
+  }
+
+  function onOut(e: MouseEvent) {
+    // Moving to another link fires its mouseover first.
+    if ((e.relatedTarget as HTMLElement | null)?.closest?.("a[href]")) return;
+    hoveredUrl = null;
+    hideTooltip();
+  }
+
   node.addEventListener("click", handleContentClick);
+  node.addEventListener("mouseover", onOver);
+  node.addEventListener("mousemove", onMove);
+  node.addEventListener("mouseout", onOut);
   return {
     destroy() {
       node.removeEventListener("click", handleContentClick);
+      node.removeEventListener("mouseover", onOver);
+      node.removeEventListener("mousemove", onMove);
+      node.removeEventListener("mouseout", onOut);
+      hideTooltip();
     },
   };
 }

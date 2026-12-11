@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Keyboard, RotateCcw, X } from "@lucide/svelte";
+import { tooltip } from "#lib/actions/tooltip.svelte.js";
 import { shortcutStore } from "#lib/store.svelte.js";
 import { type ShortcutDefinition, shortcutKeyFromEvent, shortcutManager } from "#lib/utils/shortcuts.js";
 import Modal from "./Modal.svelte";
@@ -71,7 +72,7 @@ function resetShortcut(commandId: string) {
 <Modal {isOpen} onclose={onClose} zindex={10001} label="Keyboard Shortcuts" class="shortcuts-modal">
   <div class="modal-header bordered">
     <h3><Keyboard size={18} /> Keyboard Shortcuts</h3>
-    <button type="button" class="icon-btn" onclick={onClose} aria-label="Close">
+    <button type="button" class="icon-btn" onclick={onClose} aria-label="Close" use:tooltip={"Close"}>
       <X size={18} />
     </button>
   </div>
@@ -104,7 +105,7 @@ function resetShortcut(commandId: string) {
                 class="shortcut-key"
                 class:recording={isRecording}
                 onclick={() => startRecording(def.command)}
-                title="Click to change"
+                use:tooltip={"Click to change"}
               >
                 {isRecording ? "Press keys..." : shortcutManager.getShortcutDisplay(def.command)}
               </button>
@@ -113,7 +114,8 @@ function resetShortcut(commandId: string) {
                   type="button"
                   class="icon-btn reset-btn"
                   onclick={() => resetShortcut(def.command)}
-                  title="Reset to default"
+                  aria-label="Reset to default"
+                  use:tooltip={"Reset to default"}
                 >
                   <RotateCcw size={14} />
                 </button>

@@ -291,7 +291,8 @@ button.danger:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mini-spinner {
+  .mini-spinner,
+  .spinning {
     animation: none;
   }
 

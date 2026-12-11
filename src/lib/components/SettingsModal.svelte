@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Keyboard, Settings, X } from "@lucide/svelte";
 import { invoke } from "@tauri-apps/api/core";
+import { tooltip } from "#lib/actions/tooltip.svelte.js";
 import { articleStore, feedStore, settingsStore, uiStore } from "#lib/store.svelte.js";
 import type { AppSettings } from "#lib/types.js";
 import ArticleAppearanceSettings from "./ArticleAppearanceSettings.svelte";
@@ -177,10 +178,16 @@ function vacuum() {
 <Modal isOpen={true} onclose={cancel} label="Settings" class="settings-modal">
   <div class="modal-header bordered">
     <h3><Settings size={18} /> Settings</h3>
-    <button type="button" class="icon-btn" onclick={() => (showShortcuts = true)} title="Keyboard Shortcuts">
+    <button
+      type="button"
+      class="icon-btn"
+      onclick={() => (showShortcuts = true)}
+      aria-label="Keyboard Shortcuts"
+      use:tooltip={"Keyboard Shortcuts"}
+    >
       <Keyboard size={18} />
     </button>
-    <button type="button" class="icon-btn" onclick={cancel} title="Close">
+    <button type="button" class="icon-btn" onclick={cancel} aria-label="Close" use:tooltip={"Close"}>
       <X size={18} />
     </button>
   </div>
@@ -197,7 +204,7 @@ function vacuum() {
           bind:value={settings.auto_update_interval_minutes}
           min="0"
           step="1"
-          title="0 to disable"
+          use:tooltip={"0 to disable"}
         >
         <span class="unit">minutes</span>
       </div>

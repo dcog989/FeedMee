@@ -53,7 +53,7 @@ const tags = createTagPopover();
     aria-label="Load Full Content"
   >
     {#if isLoadingFull}
-      <span class="spinner"></span>
+      <span class="mini-spinner"></span>
     {:else}
       <Eye size={24} />
     {/if}
@@ -75,14 +75,5 @@ const tags = createTagPopover();
   transition:
     background-color 0.2s,
     opacity 0.2s;
-}
-
-.spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--text-secondary);
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
 }
 </style>

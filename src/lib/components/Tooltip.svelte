@@ -1,6 +1,6 @@
 <script lang="ts">
 import { fade } from "svelte/transition";
-import { tooltipState } from "#lib/actions/tooltip.svelte.js";
+import { hideTooltip, tooltipState } from "#lib/actions/tooltip.svelte.js";
 
 let el = $state<HTMLDivElement>();
 let left = $state(0);
@@ -17,9 +17,6 @@ $effect(() => {
 
 // A right click opens a context menu at the cursor, so the hint under it is
 // stale; it stays hidden until the pointer leaves and re-enters.
-function hideTooltip() {
-  tooltipState.visible = false;
-}
 </script>
 
 <svelte:window oncontextmenu={hideTooltip} />
