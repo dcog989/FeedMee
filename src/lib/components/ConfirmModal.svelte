@@ -14,7 +14,7 @@ import Modal from "./Modal.svelte";
       <TriangleAlert size={18} />
       {uiStore.modalState.type === "confirm" ? "Confirmation" : "Alert"}
     </h3>
-    <button type="button" class="close-btn" onclick={() => uiStore.closeModal()} aria-label="Close">
+    <button type="button" class="icon-btn" onclick={() => uiStore.closeModal()} aria-label="Close">
       <X size={18} />
     </button>
   </div>

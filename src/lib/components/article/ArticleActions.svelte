@@ -24,7 +24,7 @@ const tags = createTagPopover();
 <span class="meta-actions">
   <button
     type="button"
-    class="action-btn"
+    class="icon-btn action-btn"
     class:active={article.has_tags || tags.articleId !== null}
     onclick={(e) => tags.toggle(e, article.id)}
     use:tooltip={"Tags"}
@@ -35,7 +35,7 @@ const tags = createTagPopover();
 
   <button
     type="button"
-    class="action-btn"
+    class="icon-btn action-btn"
     class:active={article.is_saved}
     onclick={() => articleStore.toggleSaved(article)}
     use:tooltip={"Bookmark"}
@@ -46,7 +46,7 @@ const tags = createTagPopover();
 
   <button
     type="button"
-    class="action-btn"
+    class="icon-btn action-btn"
     onclick={onLoadFullContent}
     use:tooltip={"Load Full Content"}
     disabled={isLoadingFull || hasFullContent}
@@ -71,32 +71,10 @@ const tags = createTagPopover();
 }
 
 .action-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
   padding: 6px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
   transition:
     background-color 0.2s,
     opacity 0.2s;
-}
-
-.action-btn:hover {
-  background-color: var(--bg-hover);
-  color: var(--text-primary);
-}
-
-.action-btn.active {
-  color: var(--accent-muted);
-}
-
-.action-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .spinner {

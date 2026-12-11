@@ -47,7 +47,7 @@ function focusOnMount(node: HTMLInputElement) {
 <Modal isOpen={true} onclose={closeDialog} width="420px" label="Edit Feed">
   <div class="modal-header">
     <h3><Pencil size={18} /> Edit Feed</h3>
-    <button type="button" class="close-btn" onclick={closeDialog} aria-label="Close">
+    <button type="button" class="icon-btn" onclick={closeDialog} aria-label="Close">
       <X size={18} />
     </button>
   </div>

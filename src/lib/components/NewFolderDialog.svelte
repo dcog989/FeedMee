@@ -43,7 +43,7 @@ function focusOnMount(node: HTMLInputElement) {
       {/if}
       {isRename ? "Rename Folder" : "New Folder"}
     </h3>
-    <button type="button" class="close-btn" onclick={closeDialog} aria-label="Close">
+    <button type="button" class="icon-btn" onclick={closeDialog} aria-label="Close">
       <X size={18} />
     </button>
   </div>

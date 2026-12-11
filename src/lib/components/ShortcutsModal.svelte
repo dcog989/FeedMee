@@ -69,9 +69,9 @@ function resetShortcut(commandId: string) {
 </script>
 
 <Modal {isOpen} onclose={onClose} zindex={10001} label="Keyboard Shortcuts" class="shortcuts-modal">
-  <div class="modal-header">
+  <div class="modal-header bordered">
     <h3><Keyboard size={18} /> Keyboard Shortcuts</h3>
-    <button type="button" class="close-btn" onclick={onClose} aria-label="Close">
+    <button type="button" class="icon-btn" onclick={onClose} aria-label="Close">
       <X size={18} />
     </button>
   </div>
@@ -92,7 +92,7 @@ function resetShortcut(commandId: string) {
 
     {#each categories as [category, defs] (category)}
       <div class="section">
-        <h4>{category}</h4>
+        <h4 class="section-label">{category}</h4>
         {#each defs as def (def.command)}
           {@const isRecording = recordingCommandId === def.command}
           {@const hasCustom = shortcutStore.customShortcuts[def.command]}
@@ -111,7 +111,7 @@ function resetShortcut(commandId: string) {
               {#if hasCustom}
                 <button
                   type="button"
-                  class="reset-btn"
+                  class="icon-btn reset-btn"
                   onclick={() => resetShortcut(def.command)}
                   title="Reset to default"
                 >
@@ -134,16 +134,6 @@ function resetShortcut(commandId: string) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border-color);
-  flex-shrink: 0;
-  margin-bottom: 0;
 }
 
 .shortcuts-list {
@@ -179,12 +169,7 @@ function resetShortcut(commandId: string) {
 }
 
 h4 {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-secondary);
   margin: 0 0 0.5rem 0;
-  font-weight: 600;
 }
 
 .shortcut-row {
@@ -240,17 +225,6 @@ h4 {
 }
 
 .reset-btn {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
   padding: 2px;
-  display: flex;
-  border-radius: 4px;
-}
-
-.reset-btn:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
 }
 </style>

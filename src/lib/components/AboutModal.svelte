@@ -62,7 +62,7 @@ async function saveLogLevel() {
 
 <Modal {isOpen} onclose={onClose} width="640px" label="About FeedMee" class="about-modal">
   <div class="modal-body">
-    <button type="button" class="close-btn" onclick={onClose} aria-label="Close">
+    <button type="button" class="icon-btn close-btn" onclick={onClose} aria-label="Close">
       <X size={18} />
     </button>
     <img src="/feedmee.svg" alt="FeedMee" class="logo">
@@ -191,25 +191,6 @@ async function saveLogLevel() {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
-}
-
-.close-btn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
 }
 
 h2 {

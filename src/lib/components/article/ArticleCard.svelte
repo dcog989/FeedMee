@@ -230,24 +230,15 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .icon-btn {
-  display: flex;
-  align-items: center;
-  color: var(--text-secondary);
   opacity: 0.4;
   transition: opacity 0.2s;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  padding: 0;
 }
 
 .icon-btn:hover {
   opacity: 1;
-  color: var(--text-primary);
 }
 
 .icon-btn.active {
-  color: var(--accent-muted);
   opacity: 1;
 }
 </style>

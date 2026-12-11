@@ -70,7 +70,7 @@ function focusOnMount(node: HTMLElement) {
 <Modal isOpen={true} onclose={closeDialog} width="400px" label="Manage Content">
   <div class="modal-header">
     <h3><Rss size={18} /> Manage Content</h3>
-    <button type="button" class="close-btn" onclick={closeDialog} aria-label="Close">
+    <button type="button" class="icon-btn" onclick={closeDialog} aria-label="Close">
       <X size={18} />
     </button>
   </div>
@@ -142,27 +142,6 @@ function focusOnMount(node: HTMLElement) {
   flex: 1;
 }
 
-button.primary {
-  background-color: var(--bg-selected);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 0 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-button.primary:hover {
-  opacity: 0.9;
-}
-
-button.primary:disabled {
-  background-color: var(--bg-hover, #555);
-  color: var(--text-secondary, #999);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 .opml-row {
   display: flex;
   gap: 8px;
@@ -170,19 +149,6 @@ button.primary:disabled {
 
 .opml-row button {
   flex: 1;
-}
-
-button.secondary {
-  padding: 8px;
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-button.secondary:hover {
-  background-color: var(--bg-hover);
 }
 
 .form-group {

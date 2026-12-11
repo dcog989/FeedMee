@@ -175,12 +175,12 @@ function vacuum() {
 </script>
 
 <Modal isOpen={true} onclose={cancel} label="Settings" class="settings-modal">
-  <div class="modal-header">
+  <div class="modal-header bordered">
     <h3><Settings size={18} /> Settings</h3>
-    <button type="button" class="shortcuts-btn" onclick={() => (showShortcuts = true)} title="Keyboard Shortcuts">
+    <button type="button" class="icon-btn" onclick={() => (showShortcuts = true)} title="Keyboard Shortcuts">
       <Keyboard size={18} />
     </button>
-    <button type="button" class="close-btn" onclick={cancel} title="Close">
+    <button type="button" class="icon-btn" onclick={cancel} title="Close">
       <X size={18} />
     </button>
   </div>
@@ -319,33 +319,6 @@ function vacuum() {
   flex-direction: column;
 }
 
-.modal-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border-color);
-  flex-shrink: 0;
-  margin-bottom: 0;
-}
-
-.shortcuts-btn,
-.close-btn {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-}
-
-.shortcuts-btn:hover,
-.close-btn:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
-}
-
 .modal-content {
   padding: 0.75rem 1rem;
   overflow-y: auto;
@@ -468,10 +441,6 @@ select {
 
 :global(.settings-modal .section-label) {
   margin: 0.35rem 0 0;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 :global(.settings-modal .section-label:first-child) {

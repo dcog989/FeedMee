@@ -107,8 +107,10 @@ textarea:focus {
   border-color: var(--bg-selected);
 }
 
-/* Buttons at the bottom of a modal dialog */
-.modal-actions button {
+/* Shared dialog buttons, wherever they sit. */
+button.primary,
+button.secondary,
+button.danger {
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
@@ -116,33 +118,33 @@ textarea:focus {
   border: none;
 }
 
-.modal-actions button.secondary {
+button.secondary {
   background: transparent;
   border: 1px solid var(--border-color);
   color: var(--text-primary);
 }
 
-.modal-actions button.secondary:hover {
+button.secondary:hover {
   background: var(--bg-hover);
 }
 
-.modal-actions button.primary {
+button.primary {
   background: var(--bg-selected);
   color: white;
 }
 
-.modal-actions button.danger {
+button.danger {
   background: var(--color-danger-strong);
   color: white;
 }
 
-.modal-actions button.primary:disabled {
+button.primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.modal-actions button.primary:not(:disabled):hover,
-.modal-actions button.danger:hover {
+button.primary:not(:disabled):hover,
+button.danger:hover {
   opacity: 0.9;
 }
 
@@ -153,12 +155,48 @@ textarea:focus {
   margin-top: 1rem;
 }
 
-/* Shared modal dialog header: icon + title, close button on the right. */
+/* Shared icon button: transparent, square hit area, secondary icon. */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon-btn.active {
+  color: var(--accent-muted);
+}
+
+/* Shared modal dialog header: icon + title, actions on the right. */
 .modal-header {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 1rem;
+}
+
+/* Full-bleed variant for dialogs whose box has no padding of its own. */
+.modal-header.bordered {
+  gap: 10px;
+  margin-bottom: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .modal-header h3 {
@@ -171,19 +209,13 @@ textarea:focus {
   gap: 0.5rem;
 }
 
-.modal-header .close-btn {
-  display: flex;
-  padding: 4px;
-  background: none;
-  border: none;
-  border-radius: 4px;
+/* Uppercase secondary label: dialog sections and list group headers. */
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.modal-header .close-btn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
 }
 
 /* Shared chrome bar for the nav and article panes. */

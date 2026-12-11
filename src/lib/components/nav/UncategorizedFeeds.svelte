@@ -33,7 +33,7 @@ function handleDrop(e: DragEvent) {
   ondragover={(e) => e.preventDefault()}
   ondrop={handleDrop}
 >
-  <div class="root-header" aria-hidden="true">UNCATEGORIZED</div>
+  <div class="root-header section-label" aria-hidden="true">UNCATEGORIZED</div>
   {#each folder.feeds as feed (feed.id)}
     <div
       animate:flip={{ duration: 200 }}
@@ -74,11 +74,6 @@ function handleDrop(e: DragEvent) {
 }
 
 .root-header {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--text-secondary);
   padding: 4px 0.6rem 4px 4px;
   cursor: default;
 }

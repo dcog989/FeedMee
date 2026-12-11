@@ -68,7 +68,13 @@ function getFolderUnreadCount(feeds: Feed[]): number {
     class:selected={navStore.selectedFolderId === folder.id}
     oncontextmenu={(e) => onContextMenu(e, "folder", folder.id, folder.name)}
   >
-    <button type="button" class="toggle-icon" onclick={onToggle} aria-expanded={isExpanded} aria-label="Toggle folder">
+    <button
+      type="button"
+      class="icon-btn toggle-icon"
+      onclick={onToggle}
+      aria-expanded={isExpanded}
+      aria-label="Toggle folder"
+    >
       <ChevronRight size={10} style="transform: rotate({isExpanded ? 90 : 0}deg); transition: transform 0.2s;" />
     </button>
 
@@ -81,7 +87,7 @@ function getFolderUnreadCount(feeds: Feed[]): number {
         onToggle(e);
       }}
     >
-      <span class="folder-name">{folder.name}</span>
+      <span class="folder-name section-label">{folder.name}</span>
     </button>
 
     <button
@@ -187,18 +193,9 @@ function getFolderUnreadCount(feeds: Feed[]): number {
 }
 
 .toggle-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 24px;
   height: 24px;
-  cursor: pointer;
   opacity: 0.7;
-  border: none;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  color: inherit;
 }
 
 .toggle-icon:hover {
@@ -220,10 +217,6 @@ function getFolderUnreadCount(feeds: Feed[]): number {
 }
 
 .folder-name {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.5px;
   margin-left: 2px;
   flex: 1;
   white-space: nowrap;

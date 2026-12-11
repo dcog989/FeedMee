@@ -127,7 +127,7 @@ function onInputKeydown(e: KeyboardEvent) {
   <div class="tag-header">
     <Tags size={14} />
     <span>Tags</span>
-    <button type="button" class="close-btn" onclick={onClose} aria-label="Close">
+    <button type="button" class="icon-btn close-btn" onclick={onClose} aria-label="Close">
       <X size={14} />
     </button>
   </div>
@@ -157,7 +157,7 @@ function onInputKeydown(e: KeyboardEvent) {
             </button>
             <button
               type="button"
-              class="tag-delete"
+              class="icon-btn tag-delete"
               aria-label="Delete tag {tag.name}"
               onclick={() => deleteTagPermanently(tag)}
               use:tooltip={"Delete tag"}
@@ -208,18 +208,7 @@ function onInputKeydown(e: KeyboardEvent) {
 
 .close-btn {
   margin-left: auto;
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
   padding: 2px;
-  border-radius: 4px;
-  display: flex;
-}
-
-.close-btn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
 }
 
 .tag-body {
@@ -291,16 +280,9 @@ function onInputKeydown(e: KeyboardEvent) {
 }
 
 .tag-delete {
-  display: flex;
-  align-items: center;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text-secondary);
+  padding: 2px;
   opacity: 0;
   transition: opacity 0.12s;
-  padding: 2px;
-  border-radius: 3px;
 }
 
 .tag-row:hover .tag-delete {
