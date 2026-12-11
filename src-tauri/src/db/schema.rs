@@ -10,7 +10,23 @@ pub const SAVED_FEED_ID: i64 = 0;
 
 /// Schema batches in application order. `PRAGMA user_version` records how many
 /// have run, so existing batches must never be edited — append a new one.
-pub(crate) const MIGRATIONS: &[&str] = &[BASELINE_SCHEMA, UNIQUE_TAG_NAMES, FEED_ICON_URL, ARTICLE_GUID];
+pub(crate) const MIGRATIONS: &[&str] = &[
+    BASELINE_SCHEMA,
+    UNIQUE_TAG_NAMES,
+    FEED_ICON_URL,
+    ARTICLE_GUID,
+    EFFECTIVE_TIME_INDEX,
+    ARTICLE_TAG_INDEX,
+];
+
+/// Latest and Today filter and sort on the effective time, which no column
+/// index can serve: without this the view scans every article and sorts it.
+const EFFECTIVE_TIME_INDEX: &str = "CREATE INDEX IF NOT EXISTS idx_articles_effective_time
+            ON articles((CASE WHEN timestamp > 0 THEN timestamp ELSE created_at END), id);";
+
+/// `article_tags` is keyed `(article_id, tag_id)`, so dropping a tag could only
+/// find its links by scanning the whole table.
+const ARTICLE_TAG_INDEX: &str = "CREATE INDEX IF NOT EXISTS idx_article_tags_tag ON article_tags(tag_id);";
 
 /// Sites increasingly serve a blank `/favicon.ico` and declare the real icon in
 /// the page, so the resolved icon URL is stored with the feed.
