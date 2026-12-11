@@ -3,6 +3,31 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.27.2 - 2026-12-11
+#### Bug Fixes
+- (**article**) match title URL tooltip to app tooltips and hide on right click - (139cfa6) - dcog989
+- (**css**) size icon buttons from their box and drop a dead colour fallback - (9dfa14f) - dcog989
+- (**db**) stop the retention cutoff panicking on a bad clock - (f9a51a0) - dcog989
+- (**db**) survive duplicate links during refresh - (9f4b3dc) - dcog989
+- (**db**) detect pre-baseline libraries by their schema - (c4265a0) - dcog989
+- (**theme**) add danger colour tokens and use the text accent for text - (6b471ea) - dcog989
+- (**thumbnails**) match style-directory image variants by file name - (19a9fb6) - dcog989
+- (**tooltip**) show hints after a 750 ms hover delay - (f7660fd) - dcog989
+- (**ui**) use the app tooltip and one spinner, and honour reduced motion - (f3b1ea5) - dcog989
+#### Performance Improvements
+- (**db**) cut full scans from unread, image and mark-read paths - (ebc460f) - dcog989
+- (**db**) index the latest view and tag cascade - (e432444) - dcog989
+#### Refactoring
+- (**css**) share dialog buttons, headers and icon buttons - (013cb2c) - dcog989
+- (**css**) give text fields one shared base style - (6cb04fe) - dcog989
+- (**db**) move the database tests into their own module - (0a4930a) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump taiki-e/install-action - (80009ba) - dependabot[bot]
+- (**icons**) generate icons from the source SVG - (b23f218) - dcog989
+- updates + format - (a6b3442) - dcog989
+
+- - -
+
 ## v1.27.1 - 2026-12-10
 #### Bug Fixes
 - (**articles**) dedupe feeds by guid instead of the rotating link - (75ed16b) - dcog989
