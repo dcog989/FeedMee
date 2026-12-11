@@ -275,7 +275,6 @@ function onInputKeydown(e: KeyboardEvent) {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--bg-selected);
 }
 
 .tag-row.active .tag-check {
@@ -311,7 +310,7 @@ function onInputKeydown(e: KeyboardEvent) {
 .tag-row:hover .tag-delete:hover {
   opacity: 1;
   background: var(--bg-hover);
-  color: #e74c3c;
+  color: var(--color-danger);
 }
 
 .tag-input-row {

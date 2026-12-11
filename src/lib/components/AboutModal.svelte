@@ -275,7 +275,7 @@ h2 {
   background: none;
   border: none;
   padding: 0;
-  color: var(--bg-selected);
+  color: var(--accent-muted);
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -307,7 +307,7 @@ h2 {
   border: none;
   padding: 0;
   font-size: 0.8rem;
-  color: var(--bg-selected);
+  color: var(--accent-muted);
   cursor: pointer;
 }
 

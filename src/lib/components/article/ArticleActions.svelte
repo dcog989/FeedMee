@@ -91,7 +91,7 @@ const tags = createTagPopover();
 }
 
 .action-btn.active {
-  color: var(--bg-selected);
+  color: var(--accent-muted);
 }
 
 .action-btn:disabled {

@@ -16,6 +16,11 @@
   --accent-muted: #c94d88; /* Accent, darkened for readability on light bg */
   --bg-reading: #f8f8f8; /* Reading pane - distinct from feed list --bg-pane */
 
+  /* Status colours */
+  --color-danger: #c62828; /* danger text and icons */
+  --color-danger-bg: #ffeef0; /* subtle danger surface */
+  --color-danger-strong: #c62828; /* solid danger fill, white text */
+
   /* Text */
   --text-primary: #111111;
   --text-secondary: #666666;
@@ -37,6 +42,8 @@
   color-scheme: dark;
 
   --accent-muted: #d4619a; /* Accent, lightened for readability on dark bg */
+  --color-danger: #ff9999;
+  --color-danger-bg: #3e1b1b;
   --bg-app: #1e1e1e;
   --bg-content: #1e1e1e;
   --bg-gutter: #363636;
@@ -103,7 +110,7 @@ body {
 }
 
 .modal-actions button.danger {
-  background: #e81123;
+  background: var(--color-danger-strong);
   color: white;
 }
 

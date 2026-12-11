@@ -71,10 +71,10 @@ $effect(() => {
 }
 
 .context-menu :global(button.danger) {
-  color: #e81123;
+  color: var(--color-danger);
 }
 
 .context-menu :global(button.danger:hover) {
-  background-color: #ffeef0;
+  background-color: var(--color-danger-bg);
 }
 </style>

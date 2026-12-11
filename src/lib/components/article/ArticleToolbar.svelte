@@ -82,6 +82,6 @@ import ArticleSearch from "./ArticleSearch.svelte";
 }
 
 .tool-btn.active {
-  color: var(--bg-selected);
+  color: var(--accent-muted);
 }
 </style>

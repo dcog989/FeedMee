@@ -247,7 +247,7 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .icon-btn.active {
-  color: var(--bg-selected);
+  color: var(--accent-muted);
   opacity: 1;
 }
 </style>

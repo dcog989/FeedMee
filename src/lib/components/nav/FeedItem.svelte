@@ -104,7 +104,7 @@ const disabledTooltip = $derived(
 }
 
 .feed-disabled {
-  color: #d32f2f;
+  color: var(--color-danger);
   text-decoration: line-through;
 }
 
@@ -116,7 +116,7 @@ const disabledTooltip = $derived(
 }
 
 .icon-selected {
-  color: var(--bg-selected);
+  color: var(--accent-muted);
 }
 
 .badge-selected {
@@ -127,7 +127,7 @@ const disabledTooltip = $derived(
 .error-badge {
   width: 16px;
   height: 16px;
-  background-color: #d32f2f;
+  background-color: var(--color-danger-strong);
   border-radius: 50%;
   display: flex;
   align-items: center;

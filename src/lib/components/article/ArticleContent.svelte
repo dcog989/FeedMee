@@ -78,8 +78,8 @@ function contentClicks(node: HTMLElement) {
 
 <style>
 .error-banner {
-  background-color: #ffeef0;
-  color: #d32f2f;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
   padding: 12px;
   border-radius: 6px;
   display: flex;
@@ -87,11 +87,6 @@ function contentClicks(node: HTMLElement) {
   gap: 8px;
   margin-bottom: 1.5rem;
   font-size: 0.9rem;
-}
-
-:global([data-theme="dark"]) .error-banner {
-  background-color: #3e1b1b;
-  color: #ff9999;
 }
 
 .summary {
@@ -116,7 +111,7 @@ function contentClicks(node: HTMLElement) {
 
 .summary :global(a) {
   /* biome-ignore lint/complexity/noImportantStyles: override RSS feed link styles */
-  color: #4899ec !important;
+  color: var(--accent-muted) !important;
   text-decoration: none;
   /* biome-ignore lint/complexity/noImportantStyles: override RSS feed pointer */
   cursor: pointer !important;

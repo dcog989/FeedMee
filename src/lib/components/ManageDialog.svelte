@@ -235,11 +235,11 @@ button.secondary:hover {
 }
 
 .error-message {
-  color: var(--text-danger, #e74c3c);
+  color: var(--color-danger);
   font-size: 0.85rem;
   margin-bottom: 0.75rem;
   padding: 6px 10px;
-  background: rgba(231, 76, 60, 0.1);
+  background: var(--color-danger-bg);
   border-radius: 4px;
   word-break: break-word;
 }
