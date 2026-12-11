@@ -140,17 +140,6 @@ function focusOnMount(node: HTMLElement) {
 
 .input-group input {
   flex: 1;
-  padding: 8px 12px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 4px;
-  font-size: 0.9rem;
-  outline: none;
-}
-
-.input-group input:focus {
-  border-color: var(--bg-selected);
 }
 
 button.primary {
@@ -209,12 +198,6 @@ button.secondary:hover {
 
 .form-group select {
   width: 100%;
-  padding: 8px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 4px;
-  font-size: 0.9rem;
   cursor: pointer;
 }
 
@@ -266,19 +249,6 @@ button.secondary:hover {
 
 textarea {
   width: 100%;
-  padding: 8px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 4px;
-  font-size: 0.9rem;
-  font-family: inherit;
   resize: vertical;
-  outline: none;
-  box-sizing: border-box;
-}
-
-textarea:focus {
-  border-color: var(--bg-selected);
 }
 </style>

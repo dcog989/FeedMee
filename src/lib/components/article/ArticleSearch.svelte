@@ -40,20 +40,10 @@ function onKeyDown(e: KeyboardEvent) {
 }
 
 .search-wrapper input {
-  background: var(--bg-app);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  height: 24px;
+  height: 28px;
   padding: 0 8px 0 28px;
-  border-radius: 4px;
   font-size: 0.85rem;
   width: 100%;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.search-wrapper input:focus {
-  border-color: var(--bg-selected);
 }
 
 .search-wrapper :global(.search-icon) {

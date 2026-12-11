@@ -419,15 +419,10 @@ select {
   overflow-y: auto;
 }
 
-:global(.settings-modal .form-group input:not([type="color"])),
-:global(.settings-modal .form-group select) {
+:global(.settings-modal .form-group select),
+:global(.settings-modal .form-group input[type="text"]),
+:global(.settings-modal .form-group input[type="number"]) {
   flex: 1;
-  padding: 8px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-app);
-  color: var(--text-primary);
-  border-radius: 4px;
-  box-sizing: border-box;
   min-width: 160px;
 }
 

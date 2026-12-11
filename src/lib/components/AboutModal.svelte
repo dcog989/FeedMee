@@ -288,10 +288,6 @@ h2 {
 .log-select {
   flex: none;
   padding: 4px 8px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-app);
-  color: var(--text-primary);
-  border-radius: 4px;
   font-size: 0.8rem;
 }
 

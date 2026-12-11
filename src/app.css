@@ -85,6 +85,28 @@ body {
   overflow: hidden; /* Prevent native scrollbars */
 }
 
+/* Shared text fields: components set width and layout only. */
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  padding: 8px 12px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--bg-selected);
+}
+
 /* Buttons at the bottom of a modal dialog */
 .modal-actions button {
   padding: 8px 16px;

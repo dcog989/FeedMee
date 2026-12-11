@@ -160,11 +160,6 @@ async function pickFont(target: "title" | "body") {
 .color-input-wrap input[type="text"] {
   flex: 1;
   padding: 8px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-app);
-  color: var(--text-primary);
-  border-radius: 4px;
-  box-sizing: border-box;
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }

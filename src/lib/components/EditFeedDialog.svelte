@@ -90,18 +90,6 @@ function focusOnMount(node: HTMLInputElement) {
 
 .field input {
   width: 100%;
-  padding: 8px 12px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 4px;
-  font-size: 0.9rem;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.field input:focus {
-  border-color: var(--bg-selected);
 }
 
 .field input[readonly] {
@@ -112,18 +100,7 @@ function focusOnMount(node: HTMLInputElement) {
 
 .field select {
   width: 100%;
-  padding: 8px 12px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 4px;
-  font-size: 0.9rem;
   cursor: pointer;
-  box-sizing: border-box;
-}
-
-.field select:focus {
-  border-color: var(--bg-selected);
 }
 
 .field-note {

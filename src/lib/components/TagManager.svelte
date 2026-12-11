@@ -323,17 +323,9 @@ function onInputKeydown(e: KeyboardEvent) {
 .tag-input-row input {
   flex: 1;
   background: var(--bg-content);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
   padding: 4px 8px;
-  border-radius: 4px;
   font-size: 0.8rem;
-  outline: none;
   min-width: 0;
-}
-
-.tag-input-row input:focus {
-  border-color: var(--bg-selected);
 }
 
 .add-btn {

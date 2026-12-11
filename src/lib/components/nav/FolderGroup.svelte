@@ -178,7 +178,7 @@ function getFolderUnreadCount(feeds: Feed[]): number {
 
 .folder-header:hover {
   color: var(--text-primary);
-  background-color: rgba(0, 0, 0, 0.03);
+  background-color: var(--bg-hover);
 }
 
 .folder-header.selected {

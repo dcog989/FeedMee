@@ -59,17 +59,5 @@ function focusOnMount(node: HTMLInputElement) {
 <style>
 input {
   width: 100%;
-  padding: 8px 12px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 4px;
-  font-size: 0.9rem;
-  outline: none;
-  box-sizing: border-box;
-}
-
-input:focus {
-  border-color: var(--bg-selected);
 }
 </style>
