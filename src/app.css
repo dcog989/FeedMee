@@ -166,6 +166,7 @@ button.danger:hover {
   border-radius: 4px;
   color: var(--text-secondary);
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .icon-btn:hover {

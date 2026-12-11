@@ -169,7 +169,7 @@ function focusOnMount(node: HTMLElement) {
 
 .hint {
   font-size: 0.75rem;
-  color: var(--text-secondary, #888);
+  color: var(--text-secondary);
   margin-bottom: 0.75rem;
   padding: 0 2px;
 }

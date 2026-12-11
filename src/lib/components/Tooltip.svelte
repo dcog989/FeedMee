@@ -14,11 +14,10 @@ $effect(() => {
   left = Math.max(8, Math.min(tooltipState.x, window.innerWidth - rect.width - 8));
   top = Math.max(8, Math.min(tooltipState.y, window.innerHeight - rect.height - 8));
 });
-
-// A right click opens a context menu at the cursor, so the hint under it is
-// stale; it stays hidden until the pointer leaves and re-enters.
 </script>
 
+<!-- A right click opens a context menu at the cursor, so the hint under it is
+     stale; it stays hidden until the pointer leaves and re-enters. -->
 <svelte:window oncontextmenu={hideTooltip} />
 
 {#if tooltipState.visible}
