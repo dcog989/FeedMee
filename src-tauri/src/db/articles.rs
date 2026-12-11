@@ -224,15 +224,33 @@ pub fn adopt_legacy_guids(conn: &Connection, articles: &[Article]) -> Result<()>
 
 /// Articles of one feed that still have no image, newest first. Website feeds
 /// store only links, so these are the rows whose page still has to be read for
-/// an `og:image`.
+/// an `og:image`. Only `url` is populated: the caller probes the page and stores
+/// the result by URL, and a website feed can hold thousands of archived rows, so
+/// reading the other columns would be wasted work.
 pub fn get_articles_missing_images(conn: &Connection, feed_id: i64) -> Result<Vec<Article>> {
-    let sql = format!(
-        "SELECT {ARTICLE_COLUMNS}
-         FROM articles a WHERE a.feed_id = ?1 AND a.image_url = ''
-         ORDER BY a.timestamp DESC, a.id DESC"
-    );
-    let mut stmt = conn.prepare(&sql)?;
-    map_articles(&mut stmt, params![feed_id])
+    let mut stmt = conn.prepare(
+        "SELECT url FROM articles
+         WHERE feed_id = ?1 AND image_url = ''
+         ORDER BY timestamp DESC, id DESC",
+    )?;
+    stmt.query_map(params![feed_id], |row| {
+        Ok(Article {
+            id: 0,
+            feed_id,
+            title: String::new(),
+            author: String::new(),
+            summary: String::new(),
+            url: row.get(0)?,
+            image_url: String::new(),
+            image_low_res: false,
+            timestamp: 0,
+            is_read: false,
+            is_saved: false,
+            has_tags: false,
+            guid: String::new(),
+        })
+    })?
+    .collect::<Result<Vec<Article>>>()
 }
 
 /// Stores an image found by a page lookup, unless another writer filled it
@@ -279,7 +297,8 @@ pub fn set_article_read(conn: &Connection, article_id: i64, is_read: bool) -> Re
 fn mark_read_where(conn: &Connection, filter: &str, param: Option<i64>) -> Result<()> {
     let sql = format!(
         "UPDATE articles SET is_read = 1
-         WHERE NOT ({})
+         WHERE is_read = 0
+           AND NOT ({})
            {filter}",
         kept_articles("articles")
     );

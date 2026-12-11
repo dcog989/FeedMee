@@ -19,8 +19,9 @@ fn feed_derived_fields(url: &str, feed_type: &str) -> (String, String) {
 const UNREAD_ARTICLES: &str = "is_read = 0 AND is_saved = 0 \
      AND NOT EXISTS (SELECT 1 FROM article_tags WHERE article_id = articles.id)";
 
-/// Shared projection for feed queries. `map_feed_row` reads columns by
+/// Shared projection for feed listings. `map_feed_row` reads columns by
 /// positional index, so every query must select exactly this list in order.
+/// The unread aggregate scans every feed, so a single row uses `get_feed`.
 fn feed_select() -> String {
     format!(
         "SELECT f.id, f.name, f.url, f.folder_id, f.has_error, f.feed_type, \
@@ -110,15 +111,24 @@ pub fn get_feed_unread_count(conn: &Connection, feed_id: i64) -> Result<i64> {
 }
 
 pub fn get_feed(conn: &Connection, feed_id: i64) -> Result<Feed> {
-    conn.query_row(
-        &format!("{} WHERE f.id = ?1", feed_select()),
+    // `feed_select` groups the unread count of every feed; for one row the
+    // index-backed count is cheaper. The placeholder keeps the column order
+    // `map_feed_row` expects.
+    let mut feed = conn.query_row(
+        "SELECT f.id, f.name, f.url, f.folder_id, f.has_error, f.feed_type, \
+         0 AS unread_count, f.error_count, f.icon_url
+         FROM feeds f WHERE f.id = ?1",
         params![feed_id],
         map_feed_row,
-    )
+    )?;
+    feed.unread_count = get_feed_unread_count(conn, feed_id)?;
+    Ok(feed)
 }
 
 pub fn create_folder(conn: &Connection, name: &str) -> Result<i64> {
-    // Case-insensitive so "News" and "news" cannot become two folders.
+    // Case-insensitive so "News" and "news" cannot become two folders. Enforced
+    // here, not by an index: folding duplicates already in a library would merge
+    // folders the user created, and every write goes through this module.
     if let Some(id) = conn
         .query_row(
             "SELECT id FROM folders WHERE name = ?1 COLLATE NOCASE",
