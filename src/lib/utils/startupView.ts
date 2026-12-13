@@ -2,10 +2,7 @@ import type { Folder } from "../types";
 import { findFeedFolderId } from "./feeds";
 
 export type StartupTarget =
-  | { kind: "latest" }
-  | { kind: "saved" }
-  | { kind: "feed"; id: number }
-  | { kind: "folder"; id: number };
+  { kind: "latest" } | { kind: "saved" } | { kind: "feed"; id: number } | { kind: "folder"; id: number };
 
 interface StartupSettings {
   default_view_type: string;

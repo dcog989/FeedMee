@@ -160,6 +160,15 @@ function handleKeydown(e: KeyboardEvent) {
   height: 100%;
   object-fit: cover;
   display: block;
+  transition:
+    filter 0.15s,
+    opacity 0.15s;
+}
+
+/* Read articles: dim and desaturate the cached thumbnail instead of refetching it. */
+.article-card:not(.unread) .thumbnail-wrap img {
+  filter: grayscale(1) brightness(0.7);
+  opacity: 0.6;
 }
 
 .thumb-fallback {
@@ -167,6 +176,10 @@ function handleKeydown(e: KeyboardEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.article-card:not(.unread) .thumb-fallback {
+  opacity: 0.5;
 }
 
 .card-body {
