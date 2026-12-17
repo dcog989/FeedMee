@@ -119,6 +119,7 @@ export interface ArticleStore
 export interface FeedStore
   extends FeedSelection,
     FolderCollection,
+    ArticleSelection,
     ArticleCollection,
     RefreshTimestampState,
     BlockedPhrasesState,
