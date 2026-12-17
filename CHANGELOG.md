@@ -3,6 +3,15 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.28.1 - 2026-12-17
+#### Bug Fixes
+- (**ci**) install unzip on Windows runner before install-action - (d74c40d) - dcog989
+- (**startup**) select newest article as soon as the visible view refreshes - (3dd885e) - dcog989
+#### Documentation
+- update screenshot - (cf80f72) - dcog989
+
+- - -
+
 ## v1.28.0 - 2026-12-17
 #### Features
 - (**articles**) add mark all unread action - (c53367d) - dcog989
