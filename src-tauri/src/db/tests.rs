@@ -808,6 +808,54 @@ fn folder_and_global_mark_read_spare_saved_and_tagged_articles() {
 }
 
 #[test]
+fn mark_unread_resets_the_selected_scope_including_saved_and_tagged() {
+    let mut conn = test_conn();
+    let folder = create_folder(&conn, "News").unwrap();
+    let feed = create_feed(&conn, "Feed", "https://example.com/rss", Some(folder), "rss").unwrap();
+    let outside = create_feed(&conn, "Other", "https://example.com/other", None, "rss").unwrap();
+
+    let mut plain = sample_article(feed);
+    plain.url = "https://example.com/plain".to_string();
+    plain.guid = "https://example.com/plain".to_string();
+    let mut saved = sample_article(feed);
+    saved.url = "https://example.com/saved".to_string();
+    saved.guid = "https://example.com/saved".to_string();
+    let mut tagged = sample_article(feed);
+    tagged.url = "https://example.com/tagged".to_string();
+    tagged.guid = "https://example.com/tagged".to_string();
+    let mut other = sample_article(outside);
+    other.url = "https://example.com/other-article".to_string();
+    other.guid = "https://example.com/other-article".to_string();
+    batch_insert_articles(&mut conn, &[plain, saved, tagged, other], None).unwrap();
+
+    let ids = article_ids(&conn, feed);
+    let id_for = |url: &str| ids.iter().find(|(u, _)| u.as_str() == url).unwrap().1;
+    let saved_id = id_for("https://example.com/saved");
+    let tagged_id = id_for("https://example.com/tagged");
+    update_article_saved(&conn, saved_id, true).unwrap();
+    add_tag_to_article(&conn, tagged_id, "Tag").unwrap();
+    let outside_id = article_ids(&conn, outside)[0].1;
+    for id in [id_for("https://example.com/plain"), saved_id, tagged_id, outside_id] {
+        set_article_read(&conn, id, true).unwrap();
+    }
+
+    mark_feed_unread(&conn, feed).unwrap();
+
+    assert!(!is_read(&conn, id_for("https://example.com/plain")));
+    assert!(!is_read(&conn, saved_id));
+    assert!(!is_read(&conn, tagged_id));
+    assert!(is_read(&conn, outside_id));
+
+    set_article_read(&conn, id_for("https://example.com/plain"), true).unwrap();
+    mark_folder_unread(&conn, folder).unwrap();
+    assert!(!is_read(&conn, id_for("https://example.com/plain")));
+    assert!(is_read(&conn, outside_id));
+
+    mark_global_unread(&conn).unwrap();
+    assert!(!is_read(&conn, outside_id));
+}
+
+#[test]
 fn search_treats_fts_operators_as_literal_text() {
     let mut conn = test_conn();
     let feed = create_feed(&conn, "Feed", "https://example.com/rss", None, "rss").unwrap();

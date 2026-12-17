@@ -128,6 +128,7 @@ export interface FeedStore
     UserPrompt {
   expandedFolders: Set<number>;
   markAllRead(): Promise<void>;
+  markAllUnread(): Promise<void>;
   addFeed(url: string, folderId?: number | null): Promise<void>;
   createFolder(name: string): Promise<void>;
   importOpml(): Promise<void>;

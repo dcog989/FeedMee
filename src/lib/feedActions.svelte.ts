@@ -4,29 +4,43 @@ import { FEED_ID_LATEST, FEED_ID_TODAY } from "./store.svelte";
 import type { FeedStore } from "./storeTypes";
 
 export function createFeedActions(state: FeedStore) {
-  async function markAllReadTarget(targetType: string, id: number) {
+  async function applyBulkRead(read: boolean, targetType: string, id: number) {
     try {
-      await invoke("mark_all_read", { targetType, id });
+      await invoke(read ? "mark_all_read" : "mark_all_unread", { targetType, id });
       await state.refreshFolders();
-      // Saved and tagged articles are never marked read by the backend.
-      state.articles = state.articles.map((a) => (a.is_saved || a.has_tags ? a : { ...a, is_read: true }));
+      // Mark-all-read leaves saved and tagged articles unread in the backend.
+      state.articles = state.articles.map((a) => (read && (a.is_saved || a.has_tags) ? a : { ...a, is_read: read }));
+      if (state.selectedArticle) {
+        const fresh = state.articles.find((a) => a.id === state.selectedArticle?.id);
+        if (fresh) state.selectedArticle = fresh;
+      }
     } catch (e) {
-      console.error("Mark all read failed:", e);
+      console.error(`Mark all ${read ? "read" : "unread"} failed:`, e);
+    }
+  }
+
+  async function markAllInView(read: boolean) {
+    if (state.selectedFeedId === FEED_ID_LATEST || state.selectedFeedId === FEED_ID_TODAY) {
+      // The list shows a slice of the library, so the global action needs an
+      // explicit confirmation instead of changing every feed's unread badge.
+      state.confirm(`Mark every article in all feeds as ${read ? "read" : "unread"}?`, () =>
+        applyBulkRead(read, "global", 0),
+      );
+      return;
+    }
+    if (state.selectedFeedId && state.selectedFeedId > 0) {
+      await applyBulkRead(read, "feed", state.selectedFeedId);
+    } else if (state.selectedFolderId) {
+      await applyBulkRead(read, "folder", state.selectedFolderId);
     }
   }
 
   async function markAllRead() {
-    if (state.selectedFeedId === FEED_ID_LATEST || state.selectedFeedId === FEED_ID_TODAY) {
-      // The list shows a slice of the library, so the global action needs an
-      // explicit confirmation instead of clearing every feed's unread badge.
-      state.confirm("Mark every article in all feeds as read?", () => markAllReadTarget("global", 0));
-      return;
-    }
-    if (state.selectedFeedId && state.selectedFeedId > 0) {
-      await markAllReadTarget("feed", state.selectedFeedId);
-    } else if (state.selectedFolderId) {
-      await markAllReadTarget("folder", state.selectedFolderId);
-    }
+    await markAllInView(true);
+  }
+
+  async function markAllUnread() {
+    await markAllInView(false);
   }
 
   async function addFeed(url: string, folderId: number | null = null) {
@@ -170,6 +184,7 @@ export function createFeedActions(state: FeedStore) {
 
   return {
     markAllRead,
+    markAllUnread,
     addFeed,
     createFolder,
     importOpml,

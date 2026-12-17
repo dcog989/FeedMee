@@ -237,6 +237,7 @@ pub fn run() {
             commands::mark_article_saved,
             commands::mark_article_read,
             commands::mark_all_read,
+            commands::mark_all_unread,
             commands::import_opml,
             commands::export_opml,
             commands::refresh_feed,

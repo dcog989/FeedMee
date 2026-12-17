@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ArrowUpDown, Bookmark, CalendarDays, CheckCheck, Clock } from "@lucide/svelte";
+import { ArrowUpDown, Bookmark, CalendarDays, Clock, Mail, MailOpen } from "@lucide/svelte";
 import { tooltip } from "#lib/actions/tooltip.svelte.js";
 import { FEED_ID_LATEST, FEED_ID_SAVED, FEED_ID_TODAY, feedStore, settingsStore } from "#lib/store.svelte.js";
 import ArticleSearch from "./ArticleSearch.svelte";
@@ -58,7 +58,16 @@ import ArticleSearch from "./ArticleSearch.svelte";
         use:tooltip={"Mark All Read"}
         aria-label="Mark All Read"
       >
-        <CheckCheck size={18} />
+        <MailOpen size={18} />
+      </button>
+      <button
+        type="button"
+        class="tool-btn"
+        onclick={() => feedStore.markAllUnread()}
+        use:tooltip={"Mark All Unread"}
+        aria-label="Mark All Unread"
+      >
+        <Mail size={18} style="transform: translateY(2px)" />
       </button>
     {/if}
   </div>

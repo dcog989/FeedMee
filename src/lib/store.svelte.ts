@@ -223,6 +223,7 @@ class AppStateImpl {
   fetchFullContent = (article: Article) => this.articleOps.fetchFullContent(article);
 
   markAllRead = () => this.feedOps.markAllRead();
+  markAllUnread = () => this.feedOps.markAllUnread();
   addFeed = (url: string, folderId?: number | null) => this.feedOps.addFeed(url, folderId);
   createFolder = (name: string) => this.feedOps.createFolder(name);
   importOpml = () => this.feedOps.importOpml();

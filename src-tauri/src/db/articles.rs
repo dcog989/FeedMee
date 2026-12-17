@@ -347,6 +347,35 @@ pub fn mark_global_read(conn: &Connection) -> Result<()> {
     mark_read_where(conn, "", None)
 }
 
+fn mark_unread_where(conn: &Connection, filter: &str, param: Option<i64>) -> Result<()> {
+    let sql = format!(
+        "UPDATE articles SET is_read = 0
+         WHERE is_read = 1
+           {filter}"
+    );
+    match param {
+        Some(id) => conn.execute(&sql, params![id])?,
+        None => conn.execute(&sql, [])?,
+    };
+    Ok(())
+}
+
+pub fn mark_feed_unread(conn: &Connection, feed_id: i64) -> Result<()> {
+    mark_unread_where(conn, "AND feed_id = ?1", Some(feed_id))
+}
+
+pub fn mark_folder_unread(conn: &Connection, folder_id: i64) -> Result<()> {
+    let filter = format!(
+        "AND feed_id != {SAVED_FEED_ID}
+         AND feed_id IN (SELECT id FROM feeds WHERE folder_id = ?1)"
+    );
+    mark_unread_where(conn, &filter, Some(folder_id))
+}
+
+pub fn mark_global_unread(conn: &Connection) -> Result<()> {
+    mark_unread_where(conn, "", None)
+}
+
 pub fn update_article_saved(conn: &Connection, article_id: i64, is_saved: bool) -> Result<()> {
     conn.execute(
         "UPDATE articles SET is_saved = ?1 WHERE id = ?2",

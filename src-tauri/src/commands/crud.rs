@@ -121,6 +121,23 @@ fn mark_read(conn: &Connection, target_type: &str, id: i64) -> Result<(), String
     .map_err(|e| e.to_string())
 }
 
+#[tauri::command(async)]
+pub fn mark_all_unread(target_type: String, id: i64, state: State<'_, AppState>) -> Result<(), String> {
+    info!("Mark All Unread: type={}, id={}", target_type, id);
+    let conn = state.db.lock().unwrap();
+    mark_unread(&conn, &target_type, id)
+}
+
+fn mark_unread(conn: &Connection, target_type: &str, id: i64) -> Result<(), String> {
+    match target_type {
+        "feed" => db::mark_feed_unread(conn, id),
+        "folder" => db::mark_folder_unread(conn, id),
+        "global" => db::mark_global_unread(conn),
+        _ => return Err("Invalid type".to_string()),
+    }
+    .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn import_opml(path: String, app: tauri::AppHandle) -> Result<Vec<i64>, String> {
     tauri::async_runtime::spawn_blocking(move || {
