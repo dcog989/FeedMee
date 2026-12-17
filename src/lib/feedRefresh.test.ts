@@ -90,6 +90,30 @@ describe("refreshAllFeeds", () => {
     expect(invoke.mock.calls[0]).toEqual(["refresh_feed", { feedId: 6 }]);
   });
 
+  it("publishes the visible view before unrelated feeds finish", async () => {
+    let releaseOther = (_count: number) => {};
+    invoke.mockImplementation((_command, args: { feedId: number }) =>
+      args.feedId === 2
+        ? new Promise<number>((resolve) => {
+            releaseOther = resolve;
+          })
+        : Promise.resolve(0),
+    );
+    const folders = [makeFolder(1, [makeFeed(1)]), makeFolder(2, [makeFeed(2)])];
+    const { state, refresher } = makeHarness(folders);
+    state.selectedFolderId = 1;
+    const onPublished = vi.fn();
+
+    const running = refresher.refreshAllFeeds(onPublished);
+    for (let i = 0; i < 50 && onPublished.mock.calls.length === 0; i += 1) await Promise.resolve();
+
+    expect(onPublished).toHaveBeenCalledTimes(1);
+    expect(state.reloadCurrentArticleList).toHaveBeenCalledTimes(1);
+
+    releaseOther(0);
+    await running;
+  });
+
   it("keeps the updating set clean when one feed fails", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     invoke.mockImplementation((_command, args: { feedId: number }) =>

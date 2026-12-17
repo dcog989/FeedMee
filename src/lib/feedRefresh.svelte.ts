@@ -43,7 +43,7 @@ export function createFeedRefresher(state: RefreshStore) {
     }
   }
 
-  async function refreshAllFeeds() {
+  async function refreshAllFeeds(onVisiblePublished?: () => void | Promise<void>) {
     const staleFeeds = selectStaleFeeds(state.folders, {
       isFeedFresh: state.isFeedFresh,
       isFeedUpdating: state.isFeedUpdating,
@@ -106,6 +106,7 @@ export function createFeedRefresher(state: RefreshStore) {
               await visibleDone;
               await state.refreshFolders();
               await state.reloadCurrentArticleList();
+              await onVisiblePublished?.();
             })()
           : Promise.resolve(),
       ]);
@@ -113,6 +114,7 @@ export function createFeedRefresher(state: RefreshStore) {
       // If the visible selection was published early, avoid clearing the list again.
       if (!publishVisible && (state.selectedFeedId !== null || state.selectedFolderId !== null)) {
         await state.reloadCurrentArticleList();
+        await onVisiblePublished?.();
       }
     } catch (e) {
       console.error("Failed to refresh all feeds:", e);

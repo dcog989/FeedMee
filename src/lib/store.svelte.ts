@@ -333,24 +333,24 @@ class AppStateImpl {
       folderId: this.selectedFolderId,
       articleId: this.selectedArticle?.id ?? null,
     };
-    await this.refreshAllFeeds();
-
-    // The startup list came from stored articles, so the newest article is only
-    // known after the refresh. Switch to it unless the user already moved to a
-    // different view or article. Direct assignment avoids read-marking the
-    // article that the refresh superseded.
-    if (
-      this.settings.startup_article === "latest" &&
-      this.selectedFeedId === startupSelection.feedId &&
-      this.selectedFolderId === startupSelection.folderId &&
-      (this.selectedArticle?.id ?? null) === startupSelection.articleId
-    ) {
-      const newest = this.articles[0];
-      if (newest && newest.id !== startupSelection.articleId) {
-        this.selectedArticle = newest;
-        writeInt(LS_LAST_ARTICLE, newest.id);
+    await this.refresh.refreshAllFeeds(() => {
+      // The startup list came from stored articles, so the newest article is only
+      // known after the refresh. Switch to it unless the user already moved to a
+      // different view or article. Direct assignment avoids read-marking the
+      // article that the refresh superseded.
+      if (
+        this.settings.startup_article === "latest" &&
+        this.selectedFeedId === startupSelection.feedId &&
+        this.selectedFolderId === startupSelection.folderId &&
+        (this.selectedArticle?.id ?? null) === startupSelection.articleId
+      ) {
+        const newest = this.articles[0];
+        if (newest && newest.id !== startupSelection.articleId) {
+          this.selectedArticle = newest;
+          writeInt(LS_LAST_ARTICLE, newest.id);
+        }
       }
-    }
+    });
   }
 }
 
