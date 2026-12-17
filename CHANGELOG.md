@@ -3,6 +3,20 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.28.0 - 2026-12-17
+#### Features
+- (**articles**) add mark all unread action - (c53367d) - dcog989
+- (**articles**) dim read article thumbnails via CSS - (681f458) - dcog989
+#### Bug Fixes
+- (**articles**) mark the open article read when switching views - (c6f2a09) - dcog989
+- (**refresh**) prioritise the visible view's feeds during startup refresh - (a993992) - dcog989
+- (**types**) expose selectedArticle on FeedStore - (45dfbf0) - dcog989
+#### Miscellaneous Chores
+- updates - (9e4ebef) - dcog989
+- updates - (89d01e5) - dcog989
+
+- - -
+
 ## v1.27.3 - 2026-12-11
 #### Bug Fixes
 - (**db**) take a feed's corrected title and date on refresh - (3618e45) - dcog989
