@@ -67,16 +67,20 @@ export function createFeedRefresher(state: RefreshStore) {
 
     state.isRefreshingFeeds = true;
 
-    state.updatingFeedIds = withAdded(state.updatingFeedIds, ...feedsToRefresh.map((f) => f.id));
-
     // Identify the currently viewed folder/feed so its list can be published as
     // soon as its own feeds finish, instead of waiting for the whole batch.
     const visibleFeedIds = resolveVisibleFeedIds(state.folders, {
       selectedFolderId: state.selectedFolderId,
       selectedFeedId: state.selectedFeedId,
     });
+    // Refresh visible feeds first so they are not queued behind every other
+    // stale feed when the concurrency slots are full.
+    const visibleFeeds = feedsToRefresh.filter((f) => visibleFeedIds.has(f.id));
+    const orderedFeeds = [...visibleFeeds, ...feedsToRefresh.filter((f) => !visibleFeedIds.has(f.id))];
 
-    let visibleRemaining = feedsToRefresh.filter((f) => visibleFeedIds.has(f.id)).length;
+    state.updatingFeedIds = withAdded(state.updatingFeedIds, ...orderedFeeds.map((f) => f.id));
+
+    let visibleRemaining = visibleFeeds.length;
     let resolveVisible: (() => void) | null = null;
     const publishVisible = visibleRemaining > 0;
     const visibleDone = publishVisible
@@ -88,7 +92,7 @@ export function createFeedRefresher(state: RefreshStore) {
     try {
       await Promise.all([
         runWithConcurrency(
-          feedsToRefresh,
+          orderedFeeds,
           async (feed) => {
             await performSingleFeedRefresh(feed.id);
             if (visibleRemaining > 0 && visibleFeedIds.has(feed.id) && --visibleRemaining === 0) {

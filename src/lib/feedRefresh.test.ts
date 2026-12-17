@@ -74,6 +74,22 @@ describe("refreshAllFeeds", () => {
     expect(invoke).toHaveBeenCalledWith("refresh_feed", { feedId: 1 });
   });
 
+  it("refreshes the selected feed before the rest of the queue", async () => {
+    invoke.mockResolvedValue(0);
+    const folders = [
+      makeFolder(
+        1,
+        [1, 2, 3, 4, 5, 6].map((id) => makeFeed(id)),
+      ),
+    ];
+    const { state, refresher } = makeHarness(folders);
+    state.selectedFeedId = 6;
+
+    await refresher.refreshAllFeeds();
+
+    expect(invoke.mock.calls[0]).toEqual(["refresh_feed", { feedId: 6 }]);
+  });
+
   it("keeps the updating set clean when one feed fails", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     invoke.mockImplementation((_command, args: { feedId: number }) =>
