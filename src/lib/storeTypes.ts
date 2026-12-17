@@ -76,6 +76,10 @@ export interface SelectFeed {
   selectFeed(feedId: number): Promise<void>;
 }
 
+export interface MarkArticleRead {
+  setArticleRead(article: Article, read: boolean): void;
+}
+
 export interface SettingsDialog {
   showSettings: boolean;
   openSettings(): void;
@@ -97,6 +101,7 @@ export interface ArticleStore
     PaneFocus,
     BlockedPhrasesState,
     ReloadArticleList,
+    MarkArticleRead,
     UserPrompt {
   readonly pageSize: number;
   readonly latestHours: number;
@@ -107,7 +112,6 @@ export interface ArticleStore
   adjustUnreadCount(feedId: number, delta: number): void;
   setSearch(query: string): Promise<void>;
   toggleSaved(article: Article): Promise<void>;
-  setArticleRead(article: Article, read: boolean): void;
   fetchFullContent(article: Article): Promise<string | null>;
   loadMore(): Promise<void>;
 }
@@ -145,7 +149,8 @@ export interface NavStore
     AppSettingsRef,
     PaneFocus,
     ReloadArticleList,
-    SelectFeed {
+    SelectFeed,
+    MarkArticleRead {
   expandedFolders: Set<number>;
   selectFolder(folderId: number): Promise<void>;
   navUp(): void;

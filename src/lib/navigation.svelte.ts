@@ -19,6 +19,12 @@ export function createNavigation(state: NavStore) {
     }
   }
 
+  // The open article is left unread until the view changes; switching views
+  // counts as leaving it, just like selecting another article does.
+  function markSelectedArticleRead() {
+    if (state.selectedArticle) state.setArticleRead(state.selectedArticle, true);
+  }
+
   function persistLastView(type: "feed" | "folder", id: number) {
     writeString(LS_LAST_VIEW_TYPE, type);
     writeInt(LS_LAST_VIEW_ID, id);
@@ -30,6 +36,7 @@ export function createNavigation(state: NavStore) {
     state.searchQuery = "";
     state.selectedFolderId = folderId;
     state.selectedFeedId = null;
+    markSelectedArticleRead();
     state.selectedArticle = null;
     state.isLoadingArticles = true;
     persistLastView("folder", folderId);
@@ -48,6 +55,7 @@ export function createNavigation(state: NavStore) {
     state.searchQuery = "";
     state.selectedFeedId = feedId;
     state.selectedFolderId = null;
+    markSelectedArticleRead();
     state.selectedArticle = null;
     state.isLoadingArticles = true;
     if (feedId > 0) persistLastView("feed", feedId);
