@@ -5,6 +5,7 @@
     "module": "ESNext",
     "types": ["svelte", "node", "$app/types"]
   },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "exclude": ["scripts", "src-tauri", "node_modules", "build", ".svelte-kit"],
   "include": ["src"]
 }
