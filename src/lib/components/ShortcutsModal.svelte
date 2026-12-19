@@ -72,7 +72,7 @@ function resetShortcut(commandId: string) {
 <Modal {isOpen} onclose={onClose} zindex={10001} label="Keyboard Shortcuts" class="shortcuts-modal">
   <div class="modal-header bordered">
     <h3><Keyboard size={18} /> Keyboard Shortcuts</h3>
-    <button type="button" class="icon-btn" onclick={onClose} aria-label="Close" use:tooltip={"Close"}>
+    <button type="button" class="icon-btn" onclick={onClose} aria-label="Close" {@attach tooltip("Close")}>
       <X size={18} />
     </button>
   </div>
@@ -95,17 +95,16 @@ function resetShortcut(commandId: string) {
       <div class="section">
         <h4 class="section-label">{category}</h4>
         {#each defs as def (def.command)}
-          {@const isRecording = recordingCommandId === def.command}
-          {@const hasCustom = shortcutStore.customShortcuts[def.command]}
+          {const isRecording = $derived(recordingCommandId === def.command)}
+          {const hasCustom = $derived(shortcutStore.customShortcuts[def.command])}
           <div class="shortcut-row">
             <span class="description">{def.description}</span>
             <div class="shortcut-actions">
               <button
                 type="button"
-                class="shortcut-key"
-                class:recording={isRecording}
+                class={["shortcut-key", { recording: isRecording }]}
                 onclick={() => startRecording(def.command)}
-                use:tooltip={"Click to change"}
+                {@attach tooltip("Click to change")}
               >
                 {isRecording ? "Press keys..." : shortcutManager.getShortcutDisplay(def.command)}
               </button>
@@ -115,7 +114,7 @@ function resetShortcut(commandId: string) {
                   class="icon-btn reset-btn"
                   onclick={() => resetShortcut(def.command)}
                   aria-label="Reset to default"
-                  use:tooltip={"Reset to default"}
+                  {@attach tooltip("Reset to default")}
                 >
                   <RotateCcw size={14} />
                 </button>

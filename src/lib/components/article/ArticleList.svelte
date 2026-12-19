@@ -1,5 +1,6 @@
 <script lang="ts">
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import type { Attachment } from "svelte/attachments";
 import { SvelteMap } from "svelte/reactivity";
 import { articleStore, FEED_ID_LATEST, FEED_ID_SAVED, FEED_ID_TODAY, settingsStore } from "#lib/store.svelte.js";
 import type { Article } from "#lib/types.js";
@@ -90,37 +91,26 @@ function enqueueThumbnail(cacheKey: string, imageUrl: string, articleUrl: string
   }
 }
 
-function observeThumbnails(node: HTMLElement, opts: { article: Article; thumbnailSize: number }) {
-  const setup = (article: Article, size: number) => {
+// Re-runs when the article or thumbnail size changes, so a refresh that
+// backfills an image gets a fresh observer callback for the new URL.
+function observeThumbnails({
+  article,
+  thumbnailSize: size,
+}: {
+  article: Article;
+  thumbnailSize: number;
+}): Attachment<HTMLElement> {
+  return (node) => {
     observedArticles.set(node, article);
     if (size > 0) {
       observedNodes.add(node);
       ensureThumbnailObserver().observe(node);
-    } else {
-      observedNodes.delete(node);
-      thumbnailObserver?.unobserve(node);
     }
-  };
-  setup(opts.article, opts.thumbnailSize);
-  let imageUrl = opts.article.image_url;
-  return {
-    update(next: { article: Article; thumbnailSize: number }) {
-      // A refresh can backfill an image for a card already on screen.
-      const imageChanged = next.article.image_url !== imageUrl;
-      imageUrl = next.article.image_url;
-      setup(next.article, next.thumbnailSize);
-      // Re-observing an observed node is a no-op, so cycle it to get a fresh
-      // callback for the new image URL.
-      if (imageChanged && next.thumbnailSize > 0) {
-        thumbnailObserver?.unobserve(node);
-        thumbnailObserver?.observe(node);
-      }
-    },
-    destroy() {
+    return () => {
       thumbnailObserver?.unobserve(node);
       observedNodes.delete(node);
       observedArticles.delete(node);
-    },
+    };
   };
 }
 
@@ -174,7 +164,7 @@ function onScroll() {
     {#if articleStore.articles.length > 0}
       <ul class="article-list">
         {#each articleStore.articles as article (article.id)}
-          <li use:observeThumbnails={{ article, thumbnailSize }}>
+          <li {@attach observeThumbnails({ article, thumbnailSize })}>
             <ArticleCard
               {article}
               isSelected={articleStore.selectedArticle?.id === article.id}

@@ -77,7 +77,7 @@ async function saveLogLevel() {
           type="button"
           class="value mono path"
           onclick={() => openPathSafe(appInfo.settings_path)}
-          use:tooltip={"Open settings file"}
+          {@attach tooltip("Open settings file")}
         >
           {appInfo.settings_path}
         </button>
@@ -89,21 +89,23 @@ async function saveLogLevel() {
           type="button"
           class="value mono path"
           onclick={() => openPathSafe(appInfo.data_path)}
-          use:tooltip={"Open data folder"}
+          {@attach tooltip("Open data folder")}
         >
           {appInfo.data_path}
         </button>
       </div>
 
       <div class="info-row">
-        <span class="label" use:tooltip={"Automatic subscription backups (OPML; bookmarks and tags are not included)"}
+        <span
+          class="label"
+          {@attach tooltip("Automatic subscription backups (OPML; bookmarks and tags are not included)")}
           >Backup OPML</span
         >
         <button
           type="button"
           class="value mono path"
           onclick={() => openPathSafe(appInfo.backup_path)}
-          use:tooltip={"Open backups folder"}
+          {@attach tooltip("Open backups folder")}
         >
           {appInfo.backup_path}
         </button>
@@ -115,7 +117,7 @@ async function saveLogLevel() {
           type="button"
           class="value mono path"
           onclick={() => openPathSafe(appInfo.logs_path)}
-          use:tooltip={"Open logs folder"}
+          {@attach tooltip("Open logs folder")}
         >
           {appInfo.logs_path}
         </button>
@@ -138,7 +140,7 @@ async function saveLogLevel() {
         type="button"
         class="link"
         onclick={() => openUrlSafe("https://github.com/dcog989/FeedMee")}
-        use:tooltip={"github.com/dcog989/FeedMee"}
+        {@attach tooltip("github.com/dcog989/FeedMee")}
       >
         Website
       </button>
@@ -146,7 +148,7 @@ async function saveLogLevel() {
         type="button"
         class="link"
         onclick={() => openUrlSafe("https://github.com/dcog989/FeedMee/releases")}
-        use:tooltip={"github.com/dcog989/FeedMee/releases"}
+        {@attach tooltip("github.com/dcog989/FeedMee/releases")}
       >
         Releases
       </button>
@@ -154,7 +156,7 @@ async function saveLogLevel() {
         type="button"
         class="link"
         onclick={() => openUrlSafe("https://github.com/dcog989/FeedMee/issues/new")}
-        use:tooltip={"github.com/dcog989/FeedMee/issues/new"}
+        {@attach tooltip("github.com/dcog989/FeedMee/issues/new")}
       >
         Report a bug
       </button>

@@ -25,8 +25,7 @@ function handleDrop(e: DragEvent) {
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="root-section"
-  class:has-feeds={folder.feeds.length > 0}
+  class={["root-section", { "has-feeds": folder.feeds.length > 0 }]}
   role="listbox"
   tabindex="-1"
   aria-label="Unfiled feeds"
@@ -37,8 +36,7 @@ function handleDrop(e: DragEvent) {
   {#each folder.feeds as feed (feed.id)}
     <div
       animate:flip={{ duration: 200 }}
-      class="feed-item"
-      class:selected={navStore.selectedFeedId === feed.id}
+      class={["feed-item", { selected: navStore.selectedFeedId === feed.id }]}
       onclick={(e) => {
         e.stopPropagation();
         navStore.selectFeed(feed.id);

@@ -1,3 +1,5 @@
+import type { Attachment } from "svelte/attachments";
+
 // Global state for the tooltip
 export const tooltipState = $state({
   visible: false,
@@ -42,34 +44,31 @@ export function hideTooltip() {
   tooltipState.visible = false;
 }
 
-export function tooltip(node: HTMLElement, text: TooltipText) {
-  const read = () => (typeof text === "function" ? text() : text);
+export function tooltip(text: TooltipText): Attachment<HTMLElement> {
+  return (node) => {
+    const read = () => (typeof text === "function" ? text() : text);
 
-  function onMouseEnter(e: MouseEvent) {
-    scheduleTooltip(e, read());
-  }
+    function onMouseEnter(e: MouseEvent) {
+      scheduleTooltip(e, read());
+    }
 
-  function onMouseMove(e: MouseEvent) {
-    moveTooltip(e);
-  }
+    function onMouseMove(e: MouseEvent) {
+      moveTooltip(e);
+    }
 
-  function onMouseLeave() {
-    hideTooltip();
-  }
+    function onMouseLeave() {
+      hideTooltip();
+    }
 
-  node.addEventListener("mouseenter", onMouseEnter);
-  node.addEventListener("mousemove", onMouseMove);
-  node.addEventListener("mouseleave", onMouseLeave);
+    node.addEventListener("mouseenter", onMouseEnter);
+    node.addEventListener("mousemove", onMouseMove);
+    node.addEventListener("mouseleave", onMouseLeave);
 
-  return {
-    update(newText: TooltipText) {
-      text = newText;
-    },
-    destroy() {
+    return () => {
       node.removeEventListener("mouseenter", onMouseEnter);
       node.removeEventListener("mousemove", onMouseMove);
       node.removeEventListener("mouseleave", onMouseLeave);
       hideTooltip();
-    },
+    };
   };
 }

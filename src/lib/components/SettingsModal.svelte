@@ -183,11 +183,11 @@ function vacuum() {
       class="icon-btn"
       onclick={() => (showShortcuts = true)}
       aria-label="Keyboard Shortcuts"
-      use:tooltip={"Keyboard Shortcuts"}
+      {@attach tooltip("Keyboard Shortcuts")}
     >
       <Keyboard size={18} />
     </button>
-    <button type="button" class="icon-btn" onclick={cancel} aria-label="Close" use:tooltip={"Close"}>
+    <button type="button" class="icon-btn" onclick={cancel} aria-label="Close" {@attach tooltip("Close")}>
       <X size={18} />
     </button>
   </div>
@@ -204,7 +204,7 @@ function vacuum() {
           bind:value={settings.auto_update_interval_minutes}
           min="0"
           step="1"
-          use:tooltip={"0 to disable"}
+          {@attach tooltip("0 to disable")}
         >
         <span class="unit">minutes</span>
       </div>

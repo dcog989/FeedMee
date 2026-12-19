@@ -141,7 +141,7 @@ function onInputKeydown(e: KeyboardEvent) {
     {:else}
       <div class="tag-list">
         {#each allTags as tag (tag.id)}
-          <div class="tag-row" class:active={activeTagIds.has(tag.id)}>
+          <div class={["tag-row", { active: activeTagIds.has(tag.id) }]}>
             <button
               type="button"
               class="tag-toggle"
@@ -160,7 +160,7 @@ function onInputKeydown(e: KeyboardEvent) {
               class="icon-btn tag-delete"
               aria-label="Delete tag {tag.name}"
               onclick={() => deleteTagPermanently(tag)}
-              use:tooltip={"Delete tag"}
+              {@attach tooltip("Delete tag")}
             >
               <Trash2 size={11} />
             </button>

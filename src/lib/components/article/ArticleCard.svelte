@@ -38,10 +38,14 @@ function handleKeydown(e: KeyboardEvent) {
 </script>
 
 <div
-  class="article-card"
-  class:selected={isSelected}
-  class:unread={!article.is_read}
-  class:has-thumbnail={thumbnailSize > 0}
+  class={[
+    "article-card",
+    {
+      selected: isSelected,
+      unread: !article.is_read,
+      "has-thumbnail": thumbnailSize > 0,
+    },
+  ]}
   onclick={() => articleStore.selectArticle(article)}
   oncontextmenu={(e) => onContextMenu(e, article)}
   onkeydown={handleKeydown}
@@ -62,7 +66,7 @@ function handleKeydown(e: KeyboardEvent) {
   {/if}
 
   <div class="card-body">
-    <span class="title" use:tooltip={article.url}>{article.title}</span>
+    <span class="title" {@attach tooltip(article.url)}>{article.title}</span>
 
     <div class="meta-line">
       <div class="meta-left">
@@ -74,10 +78,9 @@ function handleKeydown(e: KeyboardEvent) {
       <div class="actions">
         <button
           type="button"
-          class="icon-btn"
-          class:active={article.has_tags || isTagOpen}
+          class={["icon-btn", { active: article.has_tags || isTagOpen }]}
           onclick={(e) => onTagToggle(e, article)}
-          use:tooltip={"Tags"}
+          {@attach tooltip("Tags")}
           aria-label="Tags"
         >
           <Tags size={14} fill={article.has_tags ? "currentColor" : "none"} />
@@ -85,13 +88,12 @@ function handleKeydown(e: KeyboardEvent) {
 
         <button
           type="button"
-          class="icon-btn"
-          class:active={article.is_saved}
+          class={["icon-btn", { active: article.is_saved }]}
           onclick={(e) => {
             e.stopPropagation();
             articleStore.toggleSaved(article);
           }}
-          use:tooltip={"Bookmark"}
+          {@attach tooltip("Bookmark")}
           aria-label="Bookmark"
         >
           <Bookmark size={14} fill={article.is_saved ? "currentColor" : "none"} />

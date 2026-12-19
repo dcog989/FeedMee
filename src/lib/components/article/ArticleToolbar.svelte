@@ -9,30 +9,27 @@ import ArticleSearch from "./ArticleSearch.svelte";
   <div class="toolbar-left">
     <button
       type="button"
-      class="tool-btn"
-      class:active={feedStore.selectedFeedId === FEED_ID_LATEST}
+      class={["tool-btn", { active: feedStore.selectedFeedId === FEED_ID_LATEST }]}
       onclick={() => feedStore.selectFeed(FEED_ID_LATEST)}
-      use:tooltip={"Latest"}
+      {@attach tooltip("Latest")}
       aria-label="Latest"
     >
       <Clock size={18} />
     </button>
     <button
       type="button"
-      class="tool-btn"
-      class:active={feedStore.selectedFeedId === FEED_ID_TODAY}
+      class={["tool-btn", { active: feedStore.selectedFeedId === FEED_ID_TODAY }]}
       onclick={() => feedStore.selectFeed(FEED_ID_TODAY)}
-      use:tooltip={"Today"}
+      {@attach tooltip("Today")}
       aria-label="Today"
     >
       <CalendarDays size={18} />
     </button>
     <button
       type="button"
-      class="tool-btn"
-      class:active={feedStore.selectedFeedId === FEED_ID_SAVED}
+      class={["tool-btn", { active: feedStore.selectedFeedId === FEED_ID_SAVED }]}
       onclick={() => feedStore.selectFeed(FEED_ID_SAVED)}
-      use:tooltip={"Bookmarks"}
+      {@attach tooltip("Bookmarks")}
       aria-label="Bookmarks"
     >
       <Bookmark size={18} />
@@ -44,7 +41,7 @@ import ArticleSearch from "./ArticleSearch.svelte";
       type="button"
       class="tool-btn"
       onclick={() => settingsStore.setSortOrder(settingsStore.sortOrder === "desc" ? "asc" : "desc")}
-      use:tooltip={settingsStore.sortOrder === "desc" ? "Sort: Newest First" : "Sort: Oldest First"}
+      {@attach tooltip(settingsStore.sortOrder === "desc" ? "Sort: Newest First" : "Sort: Oldest First")}
       aria-label={settingsStore.sortOrder === "desc" ? "Sort Newest First" : "Sort Oldest First"}
     >
       <ArrowUpDown size={18} />
@@ -55,7 +52,7 @@ import ArticleSearch from "./ArticleSearch.svelte";
         type="button"
         class="tool-btn"
         onclick={() => feedStore.markAllRead()}
-        use:tooltip={"Mark All Read"}
+        {@attach tooltip("Mark All Read")}
         aria-label="Mark All Read"
       >
         <MailOpen size={18} />
@@ -64,7 +61,7 @@ import ArticleSearch from "./ArticleSearch.svelte";
         type="button"
         class="tool-btn"
         onclick={() => feedStore.markAllUnread()}
-        use:tooltip={"Mark All Unread"}
+        {@attach tooltip("Mark All Unread")}
         aria-label="Mark All Unread"
       >
         <Mail size={18} style="transform: translateY(2px)" />

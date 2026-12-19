@@ -23,11 +23,11 @@ const disabledTooltip = $derived(
       loading="lazy"
       onerror={handleFaviconError}
     >
-    <span class="feed-icon favicon-fallback-hidden" class:icon-selected={isSelected}>#</span>
+    <span class={["feed-icon favicon-fallback-hidden", { "icon-selected": isSelected }]}>#</span>
   {:else}
-    <span class="feed-icon" class:icon-selected={isSelected}>#</span>
+    <span class={["feed-icon", { "icon-selected": isSelected }]}>#</span>
   {/if}
-  <span class="feed-name" class:feed-disabled={disabled} use:tooltip={disabled ? disabledTooltip : ""}
+  <span class={["feed-name", { "feed-disabled": disabled }]} {@attach tooltip(disabled ? disabledTooltip : "")}
     >{feed.name}</span
   >
 </span>
@@ -44,14 +44,13 @@ const disabledTooltip = $derived(
   {#if refreshStore.isFeedUpdating(feed.id)}
     <div class="mini-spinner"></div>
   {:else if disabled || feed.has_error}
-    <span class="error-badge" use:tooltip={disabled ? disabledTooltip : "Feed update failed"}>
+    <span class="error-badge" {@attach tooltip(disabled ? disabledTooltip : "Feed update failed")}>
       <X size={10} color="white" />
     </span>
   {:else}
     <span
-      class="badge"
-      class:badge-selected={isSelected}
-      use:tooltip={() => (refreshStore.isFeedFresh(feed.id) ? "Already fresh!" : "Click to refresh")}
+      class={["badge", { "badge-selected": isSelected }]}
+      {@attach tooltip(() => (refreshStore.isFeedFresh(feed.id) ? "Already fresh!" : "Click to refresh"))}
       >{feed.unread_count}</span
     >
   {/if}

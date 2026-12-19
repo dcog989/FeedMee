@@ -58,14 +58,17 @@ function handleDragEnd() {
 function getFolderUnreadCount(feeds: Feed[]): number {
   return feeds.reduce((acc, feed) => acc + feed.unread_count, 0);
 }
+
+function refreshFolderTooltip() {
+  return refreshStore.isFolderFresh(folder.id) ? "Already fresh!" : "Click to refresh folder";
+}
 </script>
 
 <div class="folder" data-folder-id={folder.id}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- biome-ignore lint/a11y/noStaticElementInteractions: oncontextmenu is a mouse-only event with no keyboard analog -->
   <div
-    class="folder-header"
-    class:selected={navStore.selectedFolderId === folder.id}
+    class={["folder-header", { selected: navStore.selectedFolderId === folder.id }]}
     oncontextmenu={(e) => onContextMenu(e, "folder", folder.id, folder.name)}
   >
     <button
@@ -102,16 +105,9 @@ function getFolderUnreadCount(feeds: Feed[]): number {
       {#if refreshStore.isFolderUpdating(folder.id)}
         <div class="mini-spinner"></div>
       {:else if unreadCount > 0}
-        <span
-          class="badge folder-badge"
-          use:tooltip={() => (refreshStore.isFolderFresh(folder.id) ? "Already fresh!" : "Click to refresh folder")}
-          >{unreadCount}</span
-        >
+        <span class="badge folder-badge" {@attach tooltip(refreshFolderTooltip)}>{unreadCount}</span>
       {:else}
-        <span
-          class="refresh-icon folder-refresh"
-          use:tooltip={() => (refreshStore.isFolderFresh(folder.id) ? "Already fresh!" : "Click to refresh folder")}
-        >
+        <span class="refresh-icon folder-refresh" {@attach tooltip(refreshFolderTooltip)}>
           <RefreshCcwDot size={16} />
         </span>
       {/if}
@@ -119,9 +115,7 @@ function getFolderUnreadCount(feeds: Feed[]): number {
   </div>
 
   <div
-    class="feed-list"
-    class:collapsed={!isExpanded}
-    class:drag-over={isDragOver && isExpanded}
+    class={["feed-list", { collapsed: !isExpanded, "drag-over": isDragOver && isExpanded }]}
     role="listbox"
     tabindex="-1"
     aria-label={folder.name}
@@ -134,9 +128,8 @@ function getFolderUnreadCount(feeds: Feed[]): number {
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
-          class="feed-item"
+          class={["feed-item", { selected: navStore.selectedFeedId === feed.id }]}
           animate:flip={{ duration: FLIP_DURATION }}
-          class:selected={navStore.selectedFeedId === feed.id}
           draggable={true}
           ondragstart={(e) => startFeedDrag(e, feed, folder.id)}
           ondragend={handleDragEnd}

@@ -29,6 +29,7 @@ DOMPurify.addHook("afterSanitizeAttributes", (node: Element) => {
 <script lang="ts">
 import { CircleAlert } from "@lucide/svelte";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import type { Attachment } from "svelte/attachments";
 import { hideTooltip, moveTooltip, scheduleTooltip } from "#lib/actions/tooltip.svelte.js";
 import { resolveHttpUrl } from "#lib/utils/articleContent.js";
 
@@ -52,10 +53,10 @@ function handleContentClick(e: MouseEvent) {
   if (target) openUrl(target).catch((error) => console.error("openUrl failed:", error));
 }
 
-// Action rather than onclick: keyboard activation of the sanitized links also
+// Attachment rather than onclick: keyboard activation of the sanitized links also
 // fires click, so the handler stays a plain listener and the div stays static.
-function contentClicks(node: HTMLElement) {
-  // The links come from sanitized feed HTML, so no Svelte action can be put on
+const contentClicks: Attachment<HTMLElement> = (node) => {
+  // The links come from sanitized feed HTML, so no Svelte attachment can be put on
   // them: show the shared tooltip from one delegated listener instead.
   let hoveredUrl: string | null = null;
 
@@ -81,16 +82,14 @@ function contentClicks(node: HTMLElement) {
   node.addEventListener("mouseover", onOver);
   node.addEventListener("mousemove", onMove);
   node.addEventListener("mouseout", onOut);
-  return {
-    destroy() {
-      node.removeEventListener("click", handleContentClick);
-      node.removeEventListener("mouseover", onOver);
-      node.removeEventListener("mousemove", onMove);
-      node.removeEventListener("mouseout", onOut);
-      hideTooltip();
-    },
+  return () => {
+    node.removeEventListener("click", handleContentClick);
+    node.removeEventListener("mouseover", onOver);
+    node.removeEventListener("mousemove", onMove);
+    node.removeEventListener("mouseout", onOut);
+    hideTooltip();
   };
-}
+};
 </script>
 
 {#if loadError}
@@ -100,7 +99,7 @@ function contentClicks(node: HTMLElement) {
   </div>
 {/if}
 
-<div class="summary" use:contentClicks>
+<div class="summary" {@attach contentClicks}>
   {@html displayHtml}
 </div>
 

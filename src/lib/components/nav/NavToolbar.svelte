@@ -17,32 +17,37 @@ function manageContent() {
 </script>
 
 <div class="app-toolbar">
-  <button type="button" onclick={onExpandAll} use:tooltip={"Expand All"} aria-label="Expand All">
+  <button type="button" onclick={onExpandAll} {@attach tooltip("Expand All")} aria-label="Expand All">
     <ChevronDown size={18} />
   </button>
-  <button type="button" onclick={onCollapseAll} use:tooltip={"Collapse All"} aria-label="Collapse All">
+  <button type="button" onclick={onCollapseAll} {@attach tooltip("Collapse All")} aria-label="Collapse All">
     <ChevronUp size={18} />
   </button>
   <button
     type="button"
     onclick={() => refreshStore.refreshAllFeeds()}
-    use:tooltip={() => (refreshStore.isAllFresh() ? "Already fresh!" : "Refresh All")}
+    {@attach tooltip(() => (refreshStore.isAllFresh() ? "Already fresh!" : "Refresh All"))}
     disabled={isRefreshing}
     aria-label="Refresh All"
   >
     <RefreshCw size={18} class={isRefreshing ? "spinning" : ""} />
   </button>
-  <button type="button" onclick={createFolder} use:tooltip={"New Folder"} aria-label="New Folder">
+  <button type="button" onclick={createFolder} {@attach tooltip("New Folder")} aria-label="New Folder">
     <FolderPlus size={18} />
   </button>
-  <button type="button" onclick={manageContent} use:tooltip={"Manage Content"} aria-label="Manage Content">
+  <button type="button" onclick={manageContent} {@attach tooltip("Manage Content")} aria-label="Manage Content">
     <Rss size={18} />
   </button>
   <span class="toolbar-spacer"></span>
-  <button type="button" onclick={() => uiStore.openSettings()} use:tooltip={"Settings"} aria-label="Settings">
+  <button type="button" onclick={() => uiStore.openSettings()} {@attach tooltip("Settings")} aria-label="Settings">
     <Settings size={18} />
   </button>
-  <button type="button" onclick={() => uiStore.openAbout()} use:tooltip={"About FeedMee"} aria-label="About FeedMee">
+  <button
+    type="button"
+    onclick={() => uiStore.openAbout()}
+    {@attach tooltip("About FeedMee")}
+    aria-label="About FeedMee"
+  >
     <Info size={18} />
   </button>
 </div>

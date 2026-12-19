@@ -1,5 +1,6 @@
 <script lang="ts">
 import { FolderPen, FolderPlus, X } from "@lucide/svelte";
+import type { Attachment } from "svelte/attachments";
 import { feedStore, uiStore } from "#lib/store.svelte.js";
 import Modal from "./Modal.svelte";
 
@@ -27,10 +28,10 @@ function onKeyDown(e: KeyboardEvent) {
   }
 }
 
-function focusOnMount(node: HTMLInputElement) {
+const focusOnMount: Attachment<HTMLInputElement> = (node) => {
   node.focus();
   if (isRename) node.select();
-}
+};
 </script>
 
 <Modal isOpen={true} onclose={closeDialog} width="350px" label={isRename ? "Rename Folder" : "New Folder"}>
@@ -47,7 +48,7 @@ function focusOnMount(node: HTMLInputElement) {
       <X size={18} />
     </button>
   </div>
-  <input type="text" bind:value={name} placeholder="Enter folder name" onkeydown={onKeyDown} use:focusOnMount>
+  <input type="text" bind:value={name} placeholder="Enter folder name" onkeydown={onKeyDown} {@attach focusOnMount}>
   <div class="modal-actions">
     <button type="button" class="secondary" onclick={closeDialog}>Cancel</button>
     <button type="button" class="primary" disabled={!name.trim()} onclick={submit}>

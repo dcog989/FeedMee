@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Attachment } from "svelte/attachments";
 import ArticleListPane from "#lib/components/ArticleListPane.svelte";
 import NavPane from "#lib/components/NavPane.svelte";
 import ReadingPane from "#lib/components/ReadingPane.svelte";
@@ -57,15 +58,15 @@ function focusPane(pane: "nav" | "list" | "reading") {
   appState.focusedPane = pane;
 }
 
-// Action instead of onclick so the panes stay non-interactive for a11y lint:
+// Attachment instead of onclick so the panes stay non-interactive for a11y lint:
 // the click only marks which pane the arrow keys control.
-function focusPaneClick(node: HTMLElement, pane: "nav" | "list" | "reading") {
-  const onClick = () => focusPane(pane);
-  node.addEventListener("click", onClick);
-  return {
-    destroy() {
+function focusPaneClick(pane: "nav" | "list" | "reading"): Attachment<HTMLElement> {
+  return (node) => {
+    const onClick = () => focusPane(pane);
+    node.addEventListener("click", onClick);
+    return () => {
       node.removeEventListener("click", onClick);
-    },
+    };
   };
 }
 
@@ -101,10 +102,9 @@ function onResizerKeyDown(target: "nav" | "list", e: KeyboardEvent) {
 <div class="app-container" style="--nav-w: {uiStore.navWidth}px; --list-w: {uiStore.listWidth}px;">
   <!-- Navigation Pane -->
   <section
-    class="nav-area"
+    class={["nav-area", { "pane-focused": appState.focusedPane === "nav" }]}
     aria-label="Navigation"
-    class:pane-focused={appState.focusedPane === "nav"}
-    use:focusPaneClick={"nav"}
+    {@attach focusPaneClick("nav")}
   >
     <NavPane />
   </section>
@@ -125,10 +125,9 @@ function onResizerKeyDown(target: "nav" | "list", e: KeyboardEvent) {
 
   <!-- Article List Pane -->
   <section
-    class="list-area"
+    class={["list-area", { "pane-focused": appState.focusedPane === "list" }]}
     aria-label="Article List"
-    class:pane-focused={appState.focusedPane === "list"}
-    use:focusPaneClick={"list"}
+    {@attach focusPaneClick("list")}
   >
     <ArticleListPane />
   </section>
@@ -149,10 +148,9 @@ function onResizerKeyDown(target: "nav" | "list", e: KeyboardEvent) {
 
   <!-- Reading Pane -->
   <section
-    class="reading-area"
+    class={["reading-area", { "pane-focused": appState.focusedPane === "reading" }]}
     aria-label="Reading"
-    class:pane-focused={appState.focusedPane === "reading"}
-    use:focusPaneClick={"reading"}
+    {@attach focusPaneClick("reading")}
   >
     <ReadingPane />
   </section>

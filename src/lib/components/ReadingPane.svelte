@@ -115,7 +115,7 @@ function getFeedDomain(feedId: number): string {
             }}
             rel="noopener noreferrer"
             class="title-link"
-            use:tooltip={articleStore.selectedArticle.url}
+            {@attach tooltip(articleStore.selectedArticle.url)}
           >
             {articleStore.selectedArticle.title}
           </a>
@@ -161,7 +161,7 @@ function getFeedDomain(feedId: number): string {
           target="_blank"
           rel="noopener noreferrer"
           class="original-link"
-          use:tooltip={articleStore.selectedArticle.url}
+          {@attach tooltip(articleStore.selectedArticle.url)}
           onclick={(e) => {
             e.preventDefault();
             if (articleStore.selectedArticle) openUrl(articleStore.selectedArticle.url);

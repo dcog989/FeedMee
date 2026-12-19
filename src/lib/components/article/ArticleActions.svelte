@@ -24,10 +24,9 @@ const tags = createTagPopover();
 <span class="meta-actions">
   <button
     type="button"
-    class="icon-btn action-btn"
-    class:active={article.has_tags || tags.articleId !== null}
+    class={["icon-btn action-btn", { active: article.has_tags || tags.articleId !== null }]}
     onclick={(e) => tags.toggle(e, article.id)}
-    use:tooltip={"Tags"}
+    {@attach tooltip("Tags")}
     aria-label="Tags"
   >
     <Tags size={24} fill={article.has_tags ? "currentColor" : "none"} />
@@ -35,10 +34,9 @@ const tags = createTagPopover();
 
   <button
     type="button"
-    class="icon-btn action-btn"
-    class:active={article.is_saved}
+    class={["icon-btn action-btn", { active: article.is_saved }]}
     onclick={() => articleStore.toggleSaved(article)}
-    use:tooltip={"Bookmark"}
+    {@attach tooltip("Bookmark")}
     aria-label="Bookmark"
   >
     <Bookmark size={24} fill={article.is_saved ? "currentColor" : "none"} />
@@ -48,7 +46,7 @@ const tags = createTagPopover();
     type="button"
     class="icon-btn action-btn"
     onclick={onLoadFullContent}
-    use:tooltip={"Load Full Content"}
+    {@attach tooltip("Load Full Content")}
     disabled={isLoadingFull || hasFullContent}
     aria-label="Load Full Content"
   >

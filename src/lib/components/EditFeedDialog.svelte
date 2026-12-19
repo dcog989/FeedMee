@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Pencil, X } from "@lucide/svelte";
+import type { Attachment } from "svelte/attachments";
 import { feedStore, uiStore } from "#lib/store.svelte.js";
 import { findFeedFolderId } from "#lib/utils/feeds.js";
 import Modal from "./Modal.svelte";
@@ -38,10 +39,10 @@ function onKeyDown(e: KeyboardEvent) {
   }
 }
 
-function focusOnMount(node: HTMLInputElement) {
+const focusOnMount: Attachment<HTMLInputElement> = (node) => {
   node.focus();
   node.select();
-}
+};
 </script>
 
 <Modal isOpen={true} onclose={closeDialog} width="420px" label="Edit Feed">
@@ -53,7 +54,7 @@ function focusOnMount(node: HTMLInputElement) {
   </div>
   <label class="field">
     <span>Name</span>
-    <input type="text" bind:value={name} placeholder="Feed name" onkeydown={onKeyDown} use:focusOnMount>
+    <input type="text" bind:value={name} placeholder="Feed name" onkeydown={onKeyDown} {@attach focusOnMount}>
   </label>
   <div class="field">
     <span id="feed-source-id-label">{isBluesky ? "Bluesky DID" : "URL"}</span>

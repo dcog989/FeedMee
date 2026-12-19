@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Rss, X } from "@lucide/svelte";
+import type { Attachment } from "svelte/attachments";
 import { feedStore, uiStore } from "#lib/store.svelte.js";
 import { normaliseFeedUrl } from "#lib/utils/feeds.js";
 import Modal from "./Modal.svelte";
@@ -62,9 +63,9 @@ function onKeyDown(e: KeyboardEvent) {
   }
 }
 
-function focusOnMount(node: HTMLElement) {
+const focusOnMount: Attachment<HTMLElement> = (node) => {
   node.focus();
-}
+};
 </script>
 
 <Modal isOpen={true} onclose={closeDialog} width="400px" label="Manage Content">
@@ -80,7 +81,7 @@ function focusOnMount(node: HTMLElement) {
       bind:value={newFeedUrl}
       placeholder="Feed URL or Bluesky profile URL"
       onkeydown={onKeyDown}
-      use:focusOnMount
+      {@attach focusOnMount}
       disabled={isSubmitting}
     >
     <button type="button" class="primary" disabled={!canSubmit} onclick={submitAddFeed}>
