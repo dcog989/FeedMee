@@ -43,7 +43,7 @@ jobs:
             exit 1
           fi
 
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
           tool: just,typos,shfmt@3.14.1,taplo@0.10.0
 
@@ -139,7 +139,7 @@ jobs:
           args: --at ${{ env.TAG }}
 
       - name: Build and publish
-        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
