@@ -44,7 +44,9 @@ export interface AppSettings {
   startup_article: string;
   mark_feed_read_on_exit: boolean;
   article_title_font: string;
+  article_title_font_size: number;
   article_body_font: string;
+  article_body_font_size: number;
   article_title_color: string;
   article_body_color: string;
   article_bg_color: string;
@@ -61,7 +63,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   startup_article: "latest",
   mark_feed_read_on_exit: false,
   article_title_font: "",
+  article_title_font_size: 32,
   article_body_font: "",
+  article_body_font_size: 18,
   article_title_color: "",
   article_body_color: "",
   article_bg_color: "",

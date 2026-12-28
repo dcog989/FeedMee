@@ -52,6 +52,22 @@ async function pickFont(target: "title" | "body") {
 </div>
 
 <div class="form-group">
+  <label for="title-size">Article Title Size</label>
+  <div class="range-wrap">
+    <input
+      type="range"
+      id="title-size"
+      min="16"
+      max="64"
+      step="1"
+      value={settings.article_title_font_size}
+      oninput={(e) => update({ article_title_font_size: Number(e.currentTarget.value) })}
+    >
+    <span class="range-value">{settings.article_title_font_size}px</span>
+  </div>
+</div>
+
+<div class="form-group">
   <label for="body-font">Article Body Font</label>
   <div class="font-input-wrap">
     <input
@@ -62,6 +78,22 @@ async function pickFont(target: "title" | "body") {
       oninput={(e) => update({ article_body_font: e.currentTarget.value })}
     >
     <button type="button" class="pick-btn" onclick={() => pickFont("body")}>Pick…</button>
+  </div>
+</div>
+
+<div class="form-group">
+  <label for="body-size">Article Body Size</label>
+  <div class="range-wrap">
+    <input
+      type="range"
+      id="body-size"
+      min="12"
+      max="36"
+      step="1"
+      value={settings.article_body_font_size}
+      oninput={(e) => update({ article_body_font_size: Number(e.currentTarget.value) })}
+    >
+    <span class="range-value">{settings.article_body_font_size}px</span>
   </div>
 </div>
 
@@ -161,5 +193,26 @@ async function pickFont(target: "title" | "body") {
 .color-input-wrap input[type="text"] {
   flex: 1;
   font-family: var(--font-mono);
+}
+
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.range-wrap input[type="range"] {
+  flex: 1;
+  accent-color: var(--bg-selected);
+  cursor: pointer;
+}
+
+.range-value {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  min-width: 36px;
+  text-align: right;
 }
 </style>
