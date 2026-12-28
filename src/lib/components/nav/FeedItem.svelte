@@ -109,7 +109,7 @@ const disabledTooltip = $derived(
 
 .feed-icon {
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   opacity: 0.7;
   flex-shrink: 0;
 }

@@ -170,7 +170,7 @@ async function saveLogLevel() {
 
 <style>
 :global(.about-modal) {
-  padding: 0;
+  --modal-padding: 0;
   overflow: hidden;
 }
 
@@ -197,7 +197,7 @@ async function saveLogLevel() {
 
 h2 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--font-size-xl);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -205,13 +205,13 @@ h2 {
 .tagline {
   margin: 0 0 0.25rem;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
 }
 
 .version {
   margin: 0 0 1rem;
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -235,7 +235,7 @@ h2 {
 }
 
 .label {
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--text-secondary);
   width: 6rem; /* fits the longest label, "Backup OPML", on one line */
@@ -245,7 +245,7 @@ h2 {
 
 .value {
   flex: 1;
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
   color: var(--text-primary);
   min-width: 0;
 }
@@ -271,7 +271,6 @@ h2 {
 .log-select {
   flex: none;
   padding: 4px 8px;
-  font-size: 0.8rem;
 }
 
 .links {
@@ -285,7 +284,7 @@ h2 {
   background: none;
   border: none;
   padding: 0;
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
   color: var(--accent-muted);
   cursor: pointer;
 }
@@ -296,7 +295,7 @@ h2 {
 
 .footer {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   opacity: 0.6;
 }

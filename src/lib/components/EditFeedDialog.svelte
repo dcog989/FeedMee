@@ -5,10 +5,10 @@ import { feedStore, uiStore } from "#lib/store.svelte.js";
 import { findFeedFolderId } from "#lib/utils/feeds.js";
 import Modal from "./Modal.svelte";
 
-let target = $state(uiStore.editFeedTarget);
+const target = $state(uiStore.editFeedTarget);
 let name = $state(target?.name ?? "");
-let sourceId = $state(target?.source_id ?? "");
-let sourceType = $state(target?.source_type ?? "");
+const sourceId = $state(target?.source_id ?? "");
+const sourceType = $state(target?.source_type ?? "");
 let selectedFolderId = $state<number | null>(getFeedFolderId(target?.id));
 let isBluesky = $derived(sourceType === "bluesky");
 
@@ -85,7 +85,7 @@ const focusOnMount: Attachment<HTMLInputElement> = (node) => {
 }
 
 .field span {
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
@@ -106,7 +106,7 @@ const focusOnMount: Attachment<HTMLInputElement> = (node) => {
 
 .field-note {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   margin: -0.25rem 0 0.75rem;
 }

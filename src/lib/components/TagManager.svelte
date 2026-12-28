@@ -201,7 +201,7 @@ function onInputKeydown(e: KeyboardEvent) {
   gap: 6px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--border-color);
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -244,7 +244,7 @@ function onInputKeydown(e: KeyboardEvent) {
   border-radius: 4px;
   cursor: pointer;
   text-align: left;
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
 }
 
 .tag-row:hover {
@@ -306,7 +306,6 @@ function onInputKeydown(e: KeyboardEvent) {
   flex: 1;
   background: var(--bg-content);
   padding: 4px 8px;
-  font-size: 0.8rem;
   min-width: 0;
 }
 
@@ -334,7 +333,7 @@ function onInputKeydown(e: KeyboardEvent) {
 
 .loading-text,
 .empty-text {
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   display: block;
   margin-bottom: 6px;

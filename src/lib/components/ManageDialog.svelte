@@ -158,7 +158,7 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
 
 .form-group label {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
@@ -169,7 +169,7 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
 }
 
 .hint {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   margin-bottom: 0.75rem;
   padding: 0 2px;
@@ -177,7 +177,7 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
 
 .success-message {
   color: #2ecc71;
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   margin-bottom: 0.75rem;
   padding: 6px 10px;
   background: rgba(46, 204, 113, 0.1);
@@ -186,7 +186,7 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
 
 .error-message {
   color: var(--color-danger);
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   margin-bottom: 0.75rem;
   padding: 6px 10px;
   background: var(--color-danger-bg);
@@ -200,7 +200,7 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
   text-align: center;
   margin: 1rem 0;
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-base);
 }
 
 .divider::before,

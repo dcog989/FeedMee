@@ -129,16 +129,16 @@ function resetShortcut(commandId: string) {
 
 <style>
 :global(.shortcuts-modal) {
+  --modal-padding: 0;
   width: 440px;
   max-height: 80vh;
-  padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .shortcuts-list {
-  padding: 1rem 1.25rem;
+  padding: 1rem;
   overflow-y: auto;
   flex: 1;
 }
@@ -153,7 +153,7 @@ function resetShortcut(commandId: string) {
 
 .conflict-warning p {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
@@ -181,7 +181,7 @@ h4 {
 }
 
 .description {
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   color: var(--text-primary);
 }
 
@@ -193,7 +193,7 @@ h4 {
 
 .shortcut-key {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   background: var(--bg-app);
   border: 1px solid var(--border-color);
   border-radius: 4px;

@@ -220,7 +220,7 @@ function getFeedDomain(feedId: number): string {
 h1 {
   font-family: var(--font-title, var(--font-serif));
   font-weight: 700;
-  font-size: 2.2rem;
+  font-size: var(--font-size-article-title);
   margin-bottom: 0.8rem;
   line-height: 1.2;
 }
@@ -243,7 +243,7 @@ h1 {
   padding-bottom: 1rem;
   margin-bottom: 2rem;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
 }
 
 .article-hero {
@@ -284,7 +284,7 @@ h1 {
   gap: 6px;
   color: var(--text-secondary);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
   padding: 8px 12px;
   border: 1px solid var(--border-color);
   border-radius: 4px;
@@ -307,7 +307,7 @@ h1 {
 
 .empty-hint {
   color: var(--text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-md);
   margin: 0;
   opacity: 0.6;
 }

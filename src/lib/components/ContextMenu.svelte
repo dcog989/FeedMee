@@ -63,7 +63,7 @@ $effect(() => {
   cursor: pointer;
   color: var(--text-primary);
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
 }
 
 .context-menu :global(button:hover) {

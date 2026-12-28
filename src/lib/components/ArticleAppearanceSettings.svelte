@@ -122,6 +122,7 @@ async function pickFont(target: "title" | "body") {
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
 .pick-btn {
@@ -132,7 +133,6 @@ async function pickFont(target: "title" | "body") {
   color: var(--text-primary);
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.8rem;
 }
 
 .pick-btn:hover {
@@ -144,6 +144,7 @@ async function pickFont(target: "title" | "body") {
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
 .color-input-wrap input[type="color"] {
@@ -161,6 +162,5 @@ async function pickFont(target: "title" | "body") {
   flex: 1;
   padding: 8px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
 }
 </style>

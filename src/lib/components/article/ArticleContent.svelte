@@ -113,12 +113,12 @@ const contentClicks: Attachment<HTMLElement> = (node) => {
   align-items: center;
   gap: 8px;
   margin-bottom: 1.5rem;
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
 }
 
 .summary {
   line-height: 1.8;
-  font-size: 1.15rem;
+  font-size: var(--font-size-article-body);
   font-family: var(--font-body-override, var(--font-body));
   color: var(--color-body, var(--text-primary));
 }

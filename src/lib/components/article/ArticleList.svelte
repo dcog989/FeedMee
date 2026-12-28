@@ -213,7 +213,7 @@ function onScroll() {
   padding: 2rem 1rem;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
 }
 
 .load-more-btn {
@@ -224,7 +224,6 @@ function onScroll() {
   color: var(--text-primary);
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.85rem;
 }
 
 .load-more-btn:hover {

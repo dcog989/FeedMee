@@ -136,7 +136,8 @@ function onKeyDown(e: KeyboardEvent) {
   border: 1px solid var(--border-color);
   border-radius: 10px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
-  padding: 1.5rem;
+  box-sizing: border-box;
+  padding: var(--modal-padding, 1.5rem);
   max-width: calc(100vw - 2rem);
   max-height: 80vh;
   overflow: auto;

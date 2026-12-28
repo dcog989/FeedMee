@@ -319,9 +319,9 @@ function vacuum() {
 
 <style>
 :global(.settings-modal) {
+  --modal-padding: 0;
   min-width: 460px;
   max-width: 640px;
-  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -329,6 +329,7 @@ function vacuum() {
 .modal-content {
   padding: 0.75rem 1rem;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .form-container {
@@ -349,13 +350,13 @@ function vacuum() {
 :global(.settings-modal .form-group label),
 :global(.settings-modal .form-group .field-label) {
   flex: 0 0 180px;
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   text-align: left;
 }
 
 .unit {
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   flex: none;
 }
@@ -365,11 +366,12 @@ function vacuum() {
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
 .storage-size {
   flex: 1;
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -382,7 +384,6 @@ function vacuum() {
   color: var(--text-primary);
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.8rem;
 }
 
 .storage-btn:disabled {
@@ -403,7 +404,7 @@ select {
 :global(.settings-modal .form-group input[type="text"]),
 :global(.settings-modal .form-group input[type="number"]) {
   flex: 1;
-  min-width: 160px;
+  min-width: 0;
 }
 
 .checkbox-wrap {
@@ -431,6 +432,7 @@ select {
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
 .range-wrap input[type="range"] {
@@ -440,7 +442,7 @@ select {
 }
 
 .range-value {
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   min-width: 36px;
   text-align: right;

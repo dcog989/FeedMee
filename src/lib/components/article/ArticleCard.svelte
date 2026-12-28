@@ -200,7 +200,7 @@ function handleKeydown(e: KeyboardEvent) {
   overflow: hidden;
   font-family: var(--font-title, var(--font-serif));
   margin-bottom: 0.2rem;
-  font-size: 0.95rem;
+  font-size: var(--font-size-md);
   font-weight: 400;
   line-height: 1.3;
   text-decoration: line-through;
@@ -216,7 +216,7 @@ function handleKeydown(e: KeyboardEvent) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   margin-top: 0.4rem;
   font-weight: 400;
