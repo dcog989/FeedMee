@@ -246,6 +246,7 @@ class AppStateImpl {
   saveSettings = (newSettings: AppSettings, closeModal?: boolean) => this.ui.saveSettings(newSettings, closeModal);
   confirm = (message: string, onConfirm: () => void | Promise<void>) => this.ui.confirm(message, onConfirm);
   alert = (message: string) => this.ui.alert(message);
+  success = (message: string) => this.ui.success(message);
   closeModal = () => this.ui.closeModal();
 
   private async initStore() {

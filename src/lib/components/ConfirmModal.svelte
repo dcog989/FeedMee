@@ -1,18 +1,22 @@
 <script lang="ts">
-import { TriangleAlert, X } from "@lucide/svelte";
+import { Check, TriangleAlert, X } from "@lucide/svelte";
 import { uiStore } from "#lib/store.svelte.js";
 import Modal from "./Modal.svelte";
+
+const title = $derived(
+  uiStore.modalState.type === "confirm" ? "Confirmation" : uiStore.modalState.type === "success" ? "Success" : "Alert",
+);
 </script>
 
-<Modal
-  isOpen={uiStore.modalState.isOpen}
-  label={uiStore.modalState.type === "confirm" ? "Confirmation" : "Alert"}
-  onclose={() => uiStore.closeModal()}
->
+<Modal isOpen={uiStore.modalState.isOpen} label={title} onclose={() => uiStore.closeModal()}>
   <div class="modal-header">
     <h3>
-      <TriangleAlert size={18} />
-      {uiStore.modalState.type === "confirm" ? "Confirmation" : "Alert"}
+      {#if uiStore.modalState.type === "confirm"}
+        <TriangleAlert size={18} />
+      {:else if uiStore.modalState.type === "success"}
+        <Check size={18} />
+      {/if}
+      {title}
     </h3>
     <button type="button" class="icon-btn" onclick={() => uiStore.closeModal()} aria-label="Close">
       <X size={18} />

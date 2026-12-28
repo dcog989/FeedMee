@@ -95,7 +95,7 @@ export function createFeedActions(state: FeedStore) {
       });
       if (!filePath) return;
       await invoke("export_opml", { path: filePath });
-      state.alert("Export successful!");
+      state.success("Export successful!");
     } catch (e) {
       state.alert(`Failed to export OPML: ${e}`);
     }

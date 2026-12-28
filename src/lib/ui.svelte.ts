@@ -26,7 +26,7 @@ export interface RenameFolderTarget {
 
 export interface ModalState {
   isOpen: boolean;
-  type: "confirm" | "alert";
+  type: "confirm" | "alert" | "success";
   message: string;
   onConfirm: () => void;
 }
@@ -129,15 +129,23 @@ export function createUI(
     };
   }
 
-  function alert(message: string) {
+  function notify(type: "alert" | "success", message: string) {
     state.modalState = {
       isOpen: true,
-      type: "alert",
+      type,
       message,
       onConfirm: () => {
         state.modalState = { ...state.modalState, isOpen: false };
       },
     };
+  }
+
+  function alert(message: string) {
+    notify("alert", message);
+  }
+
+  function success(message: string) {
+    notify("success", message);
   }
 
   function closeModal() {
@@ -168,6 +176,7 @@ export function createUI(
     saveSettings,
     confirm,
     alert,
+    success,
     closeModal,
     startAutoRefreshTimer,
   };

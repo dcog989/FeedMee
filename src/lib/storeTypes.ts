@@ -88,6 +88,7 @@ export interface SettingsDialog {
 
 export interface UserPrompt {
   alert(message: string): void;
+  success(message: string): void;
   confirm(message: string, onConfirm: () => void | Promise<void>): void;
 }
 
