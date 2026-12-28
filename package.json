@@ -6,20 +6,7 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "build": "tauri build --no-bundle",
-    "check": "svelte-kit sync && bun run check:types && bun run check:frontend && echo \"Checking Backend...\" && cd src-tauri && cargo fmt --check && cargo clippy --locked --all-targets --all-features -- -D warnings",
-    "check:frontend": "echo \"Checking Frontend Syntax...\" && bunx biome check .",
-    "check:types": "echo \"Checking Frontend Types...\" && svelte-check --tsconfig ./tsconfig.json --config ./vite.config.js",
-    "clean": "rm -rf .svelte-kit build node_modules src-tauri/gen src-tauri/target coverage .pkg/src .pkg/pkg .pkg/feedmee .pkg/*.pkg.tar.zst .pkg/*.zst .pkg/*.gz",
-    "coverage": "vitest run --coverage",
-    "dev": "tauri dev",
-    "format": "bunx biome format --write . && cd src-tauri && cargo fmt",
-    "format:check": "bunx biome format . && cd src-tauri && cargo fmt -- --check",
-    "gen-icons": "tauri icon src-tauri/icons/icon.png",
-    "package": "bun run build && mkdir -p .pkg && rm -f .pkg/*.pkg.tar.zst && cp PKGBUILD .pkg/ && cd .pkg && makepkg -f --noconfirm",
-    "prepare": "lefthook install",
-    "test": "echo \"Running Tests...\" && vitest run && cd src-tauri && cargo test --locked",
-    "update": "bun update --latest && cd src-tauri && cargo upgrade && cargo update --verbose"
+    "prepare": "lefthook install"
   },
   "dependencies": {
     "@lucide/svelte": "^1.96.0",

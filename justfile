@@ -99,7 +99,7 @@ conventions:
 #----------------------------------------------------------------------
 # Frontend coverage report.
 coverage:
-    bun run coverage
+    bunx vitest run --coverage
 
 #----------------------------------------------------------------------
 # Report which tools the recipes need are missing.
@@ -172,7 +172,14 @@ lint-typos-staged *files:
 #----------------------------------------------------------------------
 # makepkg from PKGBUILD into .pkg/.
 package:
-    bun run package
+    #!/bin/sh
+    set -eu
+    just build
+    mkdir -p .pkg
+    rm -f .pkg/*.pkg.tar.zst
+    cp PKGBUILD .pkg/
+    cd .pkg
+    makepkg -f --noconfirm
 
 #----------------------------------------------------------------------
 # Bump, commit, tag and push the version from conventional commits.
@@ -182,7 +189,7 @@ release:
 #----------------------------------------------------------------------
 # Tauri dev with hot reload.
 run:
-    bun run dev
+    bunx tauri dev
 
 #----------------------------------------------------------------------
 # Regenerate the SvelteKit types before a type check.
@@ -192,7 +199,8 @@ sync:
 #----------------------------------------------------------------------
 # Frontend (Vitest) and Rust test suites.
 test:
-    bun run test
+    bunx vitest run
+    cargo test --locked --manifest-path src-tauri/Cargo.toml
 
 #----------------------------------------------------------------------
 # Rust backend tests.
