@@ -68,84 +68,118 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
 };
 </script>
 
-<Modal isOpen={true} onclose={closeDialog} width="400px" label="Manage Content">
-  <div class="modal-header">
+<Modal isOpen={true} onclose={closeDialog} label="Manage Content" class="manage-modal">
+  <div class="modal-header bordered">
     <h3><Rss size={18} /> Manage Content</h3>
     <button type="button" class="icon-btn" onclick={closeDialog} aria-label="Close">
       <X size={18} />
     </button>
   </div>
-  <div class="input-group">
-    <input
-      type="text"
-      bind:value={newFeedUrl}
-      placeholder="Feed URL or Bluesky profile URL"
-      onkeydown={onKeyDown}
-      {@attach focusOnMount}
-      disabled={isSubmitting}
-    >
-    <button type="button" class="primary" disabled={!canSubmit} onclick={submitAddFeed}>
+
+  <div class="modal-content">
+    <div class="form-container">
+      <h4 class="section-label">Add Feed</h4>
+
+      <div class="hint">Add RSS/Atom, websites, or Bluesky profiles</div>
+
+      <div class="input-group">
+        <input
+          type="text"
+          bind:value={newFeedUrl}
+          placeholder="Feed URL or Bluesky profile URL"
+          onkeydown={onKeyDown}
+          {@attach focusOnMount}
+          disabled={isSubmitting}
+        >
+        <button type="button" class="primary" disabled={!canSubmit} onclick={submitAddFeed}>
+          {#if successMessage}
+            Added!
+          {:else if isSubmitting}
+            Adding Feed...
+          {:else}
+            Add Feed
+          {/if}
+        </button>
+      </div>
+
       {#if successMessage}
-        Added!
-      {:else if isSubmitting}
-        Adding Feed...
-      {:else}
-        Add Feed
+        <div class="success-message">{successMessage}</div>
+      {:else if errorMessage}
+        <div class="error-message">{errorMessage}</div>
       {/if}
-    </button>
-  </div>
 
-  <div class="hint">Supports RSS/Atom feeds, websites, and Bluesky profiles</div>
+      <div class="form-group">
+        <label for="folder-select">Add to folder</label>
+        <select id="folder-select" bind:value={selectedFolderId}>
+          <option value={null}>Root (no folder)</option>
+          {#each feedStore.folders.filter((f) => f.id !== 0) as folder (folder.id)}
+            <option value={folder.id}>{folder.name}</option>
+          {/each}
+        </select>
+      </div>
 
-  {#if successMessage}
-    <div class="success-message">{successMessage}</div>
-  {:else if errorMessage}
-    <div class="error-message">{errorMessage}</div>
-  {/if}
+      <hr>
 
-  <div class="form-group">
-    <label for="folder-select">Add to folder</label>
-    <select id="folder-select" bind:value={selectedFolderId}>
-      <option value={null}>Root (no folder)</option>
-      {#each feedStore.folders.filter((f) => f.id !== 0) as folder (folder.id)}
-        <option value={folder.id}>{folder.name}</option>
-      {/each}
-    </select>
-  </div>
+      <h4 class="section-label">Import / Export</h4>
 
-  <div class="divider">
-    <span>OR</span>
-  </div>
+      <div class="opml-row">
+        <button type="button" class="secondary" onclick={handleImport}>Import OPML File</button>
+        <button type="button" class="secondary" onclick={handleExport}>Export OPML File</button>
+      </div>
 
-  <div class="opml-row">
-    <button type="button" class="secondary" onclick={handleImport}>Import OPML File</button>
-    <button type="button" class="secondary" onclick={handleExport}>Export OPML File</button>
-  </div>
+      <hr>
 
-  <div class="divider">
-    <span>Blocked Phrases</span>
-  </div>
+      <h4 class="section-label">Blocked Phrases</h4>
 
-  <div class="form-group">
-    <label for="blocked-phrases">One phrase per line — articles matching any will be hidden</label>
-    <textarea id="blocked-phrases" bind:value={blockedText} placeholder="Bad Content" rows="4"></textarea>
+      <div class="textarea-group">
+        <label for="blocked-phrases" class="hint">Block articles matching phrases, one per line</label>
+        <textarea id="blocked-phrases" bind:value={blockedText} placeholder="Bad Content" rows="4"></textarea>
+      </div>
+    </div>
   </div>
 </Modal>
 
 <style>
+:global(.manage-modal) {
+  --modal-padding: 0;
+  min-width: 460px;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-content {
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.section-label {
+  margin: 0 0 0.25rem;
+}
+
 .input-group {
   display: flex;
   gap: 8px;
-  margin-bottom: 1rem;
+  padding-left: 0.75rem;
 }
 
 .input-group input {
   flex: 1;
+  min-width: 0;
 }
 
 .opml-row {
   display: flex;
   gap: 8px;
+  padding-left: 0.75rem;
 }
 
 .opml-row button {
@@ -153,32 +187,36 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
 }
 
 .form-group {
-  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-left: 0.75rem;
 }
 
 .form-group label {
-  display: block;
+  flex: 0 0 180px;
   font-size: var(--font-size-base);
   color: var(--text-secondary);
-  margin-bottom: 4px;
 }
 
 .form-group select {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   cursor: pointer;
 }
 
 .hint {
+  display: block;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
-  margin-bottom: 0.75rem;
-  padding: 0 2px;
+  margin: 0;
+  padding: 0 0.75rem;
 }
 
 .success-message {
   color: #2ecc71;
   font-size: var(--font-size-base);
-  margin-bottom: 0.75rem;
+  margin: 0 0 0 0.75rem;
   padding: 6px 10px;
   background: rgba(46, 204, 113, 0.1);
   border-radius: 4px;
@@ -187,35 +225,34 @@ const focusOnMount: Attachment<HTMLElement> = (node) => {
 .error-message {
   color: var(--color-danger);
   font-size: var(--font-size-base);
-  margin-bottom: 0.75rem;
+  margin: 0 0 0 0.75rem;
   padding: 6px 10px;
   background: var(--color-danger-bg);
   border-radius: 4px;
   word-break: break-word;
 }
 
-.divider {
+.textarea-group {
   display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 1rem 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-base);
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 0.75rem;
 }
 
-.divider::before,
-.divider::after {
-  content: "";
-  flex: 1;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.divider span {
-  padding: 0 10px;
+.textarea-group .hint {
+  margin: 0;
+  padding: 0;
 }
 
 textarea {
   width: 100%;
   resize: vertical;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 0.5rem 0;
+  width: 100%;
 }
 </style>

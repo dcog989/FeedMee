@@ -335,7 +335,7 @@ function vacuum() {
 .form-container {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
@@ -343,7 +343,6 @@ function vacuum() {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 0.25rem;
   padding-left: 0.75rem;
 }
 
@@ -449,11 +448,7 @@ select {
 }
 
 :global(.settings-modal .section-label) {
-  margin: 0.35rem 0 0;
-}
-
-:global(.settings-modal .section-label:first-child) {
-  margin-top: 0;
+  margin: 0 0 0.25rem;
 }
 
 :global(.settings-modal hr) {

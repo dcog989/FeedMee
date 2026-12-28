@@ -40,6 +40,10 @@
   --font-size-article-title: 2.2rem;
   --font-size-article-body: 1.15rem;
 
+  /* Shared control geometry */
+  --control-height: 28px;
+  --control-padding-x: 0.6rem;
+
   /* Badge (resolved per theme so the count stays readable) */
   --badge-bg: #666666;
 }
@@ -102,7 +106,7 @@ input[type="text"],
 input[type="number"],
 select,
 textarea {
-  padding: 8px 12px;
+  padding: 5px var(--control-padding-x);
   background: var(--bg-app);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
@@ -110,6 +114,14 @@ textarea {
   font-size: var(--font-size-base);
   font-family: inherit;
   box-sizing: border-box;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  height: var(--control-height);
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 button {
@@ -124,11 +136,19 @@ textarea:focus {
   border-color: var(--bg-selected);
 }
 
+input[type="text"]:focus-visible,
+input[type="number"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
 /* Shared dialog buttons, wherever they sit. */
 button.primary,
 button.secondary,
 button.danger {
-  padding: 8px 16px;
+  min-height: var(--control-height);
+  padding: 6px 12px;
   border-radius: 4px;
   cursor: pointer;
   font-weight: 500;

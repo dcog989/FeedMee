@@ -40,7 +40,6 @@ function onKeyDown(e: KeyboardEvent) {
 }
 
 .search-wrapper input {
-  height: 28px;
   padding: 0 8px 0 28px;
   width: 100%;
 }

@@ -305,7 +305,6 @@ function onInputKeydown(e: KeyboardEvent) {
 .tag-input-row input {
   flex: 1;
   background: var(--bg-content);
-  padding: 4px 8px;
   min-width: 0;
 }
 

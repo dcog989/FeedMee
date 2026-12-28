@@ -270,7 +270,6 @@ h2 {
 
 .log-select {
   flex: none;
-  padding: 4px 8px;
 }
 
 .links {
