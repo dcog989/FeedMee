@@ -3,6 +3,26 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.29.0 - 2026-12-28
+#### Features
+- (**settings**) add article title and body font size controls - (7e94f96) - dcog989
+#### Bug Fixes
+- (**export**) show OPML export success without a warning alert - (31f2859) - dcog989
+- (**types**) add Svelte content mapper for TypeScript 7 type checks - (5a07852) - dcog989
+#### Refactoring
+- (**build**) consolidate package scripts into the justfile - (e031f18) - dcog989
+- (**css**) centralise UI typography on a shared font-size scale - (ead39ad) - dcog989
+- (**svelte**) replace deprecated class and action directives - (0f3f47a) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump the actions group with 2 updates - (6a2f53c) - dependabot[bot]
+- (**deps**) bump taiki-e/install-action - (8a3437b) - dependabot[bot]
+- updates - (3daeca2) - dcog989
+- updates, TS 7.1 - (5795328) - dcog989
+#### Style
+- (**ui**) unify control geometry, focus rings, and manage dialog layout - (c96ed2c) - dcog989
+
+- - -
+
 ## v1.28.1 - 2026-12-17
 #### Bug Fixes
 - (**ci**) install unzip on Windows runner before install-action - (d74c40d) - dcog989
