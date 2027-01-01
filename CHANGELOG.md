@@ -3,6 +3,15 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.29.1 - 2027-01-01
+#### Bug Fixes
+- (**deps**) update zbus to 5.19.3 to fix RUSTSEC-2026-0752 - (3c419d7) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump taiki-e/install-action - (f83b1be) - dependabot[bot]
+- updates - (bed85d9) - dcog989
+
+- - -
+
 ## v1.29.0 - 2026-12-28
 #### Features
 - (**settings**) add article title and body font size controls - (7e94f96) - dcog989
