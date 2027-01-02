@@ -146,3 +146,11 @@ main :where(a) {
 :where(h1, h2, h3, h4, h5, h6) {
   color: var(--color-accent, inherit);
 }
+
+/* Section dividers use the accent colour with room to breathe. */
+hr {
+  margin-block: var(--space-10, 2.5rem);
+  border: 0;
+  border-block-start: 2px solid var(--color-accent, currentColor);
+  opacity: 1;
+}

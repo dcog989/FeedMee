@@ -12,16 +12,9 @@
     max-width: var(--measure, 65ch);
   }
 
-  /* Flow — the single owner of vertical rhythm between stacked content.
-     Add to any container whose direct children should be spaced. Blocks get
-     --flow-space; headings get more, scaled to their own size (em), so the
-     space above a heading always outweighs the space below it. */
+  /* Flow — the single owner of vertical rhythm between stacked content. */
   .flow > * + * {
     margin-block-start: var(--flow-space, 1.5rem);
-  }
-
-  .flow > :where(h1, h2, h3, h4, h5, h6) {
-    margin-block-start: 1.5em;
   }
 
   .flow > :first-child {

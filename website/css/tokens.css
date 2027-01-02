@@ -46,9 +46,7 @@
     --space-16: 4rem;
     --space-20: 5rem;
 
-    /* Vertical rhythm — space between stacked flow content.
-       Single source of truth; consumed by the .flow utility. Headings scale
-       their own top space in em, so they are not tokenised here. */
+    /* Vertical rhythm — space between stacked flow content. */
     --flow-space: var(--space-6);
 
     /* Layout */
