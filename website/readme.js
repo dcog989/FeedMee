@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 
@@ -10,11 +10,22 @@ const SITE_ROOT = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(SITE_ROOT, "..");
 const PUBLIC_DIR = join(SITE_ROOT, "public", "assets");
 const REPO_URL = "https://github.com/dcog989/FeedMee/blob/main";
+const README_PATH = join(REPO_ROOT, "README.md");
+const ASSET_DIRS = ["assets", "static"].map((dir) => join(REPO_ROOT, dir));
 const REPO_ASSET = /!\[([^\]]*)\]\((?:assets|static)\/([^)]+)\)/g;
 // A line made of nothing but local repository images: the README's screenshot run.
-const SCREENSHOT_LINE = /^(?:\s*!\[[^\]]*\]\((?:assets|static)\/[^)]+\))+\s*$/m;
+const IMAGE_REF = String.raw`!\[[^\]]*\]\((?:assets|static)\/[^)]+\)`;
+const SCREENSHOT_LINE = new RegExp(`^(?:\\s*${IMAGE_REF})+\\s*$`, "m");
 // Slides are at most 44rem (704 px) wide, so 1440 px covers 2x displays.
 const SLIDE_WIDTHS = [480, 960, 1440];
+// Mirrors --carousel-slide-size (min(78%, 44rem)) and the 2rem max gutter in tokens.css.
+const SLIDE_MAX_REM = 44;
+const SLIDE_RATIO = 78;
+const GUTTER_MAX_REM = 2;
+const ROOT_FONT_SIZE = 16;
+const SLIDE_BREAKPOINT_PX =
+  Math.ceil(((SLIDE_MAX_REM / (SLIDE_RATIO / 100) + GUTTER_MAX_REM * 2) * ROOT_FONT_SIZE) / 8) * 8;
+const SLIDE_SIZES = `(min-width: ${SLIDE_BREAKPOINT_PX}px) ${SLIDE_MAX_REM}rem, ${SLIDE_RATIO}vw`;
 
 /** ImageMagick is a build tool, not a package dependency; without it the
  *  original file is served and only the responsive variants are skipped. */
@@ -34,10 +45,75 @@ function resizeVariants(cli, source, file) {
   return SLIDE_WIDTHS.map((width) => {
     const name = `${stem}-${width}w.webp`;
     const destination = join(PUBLIC_DIR, name);
-    mkdirSync(dirname(destination), { recursive: true });
     execFileSync(cli, [source, "-resize", `${width}x`, "-quality", "80", destination]);
     return { name, width };
   });
+}
+
+/** Finds a repository image under assets/ or static/. */
+function resolveAsset(file) {
+  return ASSET_DIRS.map((dir) => join(dir, file)).find(existsSync);
+}
+
+/** Copies a repository asset into public/assets/ and returns its path. */
+function copyAsset(source, file) {
+  const destination = join(PUBLIC_DIR, file);
+  mkdirSync(dirname(destination), { recursive: true });
+  copyFileSync(source, destination);
+  return destination;
+}
+
+/** Reads intrinsic dimensions from common web image headers. */
+function imageDimensions(path) {
+  const data = readFileSync(path);
+  if (data.length >= 24 && data.toString("ascii", 1, 4) === "PNG" && data.toString("ascii", 12, 16) === "IHDR") {
+    return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
+  }
+  if (data.length >= 10 && data.toString("ascii", 0, 4) === "GIF8") {
+    return { width: data.readUInt16LE(6), height: data.readUInt16LE(8) };
+  }
+  if (data.length >= 12 && data.toString("ascii", 0, 4) === "RIFF" && data.toString("ascii", 8, 12) === "WEBP") {
+    const chunk = data.toString("ascii", 12, 16);
+    if (chunk === "VP8 " && data.length >= 30) {
+      return { width: data.readUInt16LE(26) & 0x3fff, height: data.readUInt16LE(28) & 0x3fff };
+    }
+    if (chunk === "VP8L" && data.length >= 25) {
+      const bits = data.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    if (chunk === "VP8X" && data.length >= 30) {
+      return { width: data.readUIntLE(24, 3) + 1, height: data.readUIntLE(27, 3) + 1 };
+    }
+  }
+  if (data.length >= 4 && data[0] === 0xff && data[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 1 < data.length) {
+      if (data[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      const marker = data[offset + 1];
+      offset += 2;
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (marker === 0xd9 || offset + 2 > data.length) break;
+      const length = data.readUInt16BE(offset);
+      const isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+      if (isSof && offset + 7 <= data.length) {
+        return { width: data.readUInt16BE(offset + 5), height: data.readUInt16BE(offset + 3) };
+      }
+      if (length < 2) break;
+      offset += length;
+    }
+  }
+  return null;
+}
+
+/** Fallback for formats the header reader does not handle. */
+function cliImageDimensions(cli, path) {
+  const args = ["-format", "%w %h", path];
+  const output = cli === "magick" ? execFileSync("magick", ["identify", ...args]) : execFileSync("identify", args);
+  const [width, height] = output.toString().trim().split(" ").map(Number);
+  return Number.isFinite(width) && Number.isFinite(height) ? { width, height } : null;
 }
 
 /** README images live outside the site root; copy them and point at the copy. */
@@ -46,11 +122,9 @@ function localAssets(markdown) {
   if (files.size > 0) mkdirSync(PUBLIC_DIR, { recursive: true });
 
   for (const file of files) {
-    const source = [join(REPO_ROOT, "assets", file), join(REPO_ROOT, "static", file)].find(existsSync);
+    const source = resolveAsset(file);
     if (!source) continue;
-    const destination = join(PUBLIC_DIR, file);
-    mkdirSync(dirname(destination), { recursive: true });
-    copyFileSync(source, destination);
+    copyAsset(source, file);
   }
 
   return markdown.replace(REPO_ASSET, (_match, alt, file) => `![${alt}](assets/${file})`);
@@ -117,10 +191,18 @@ function codeBlocks(html) {
   );
 }
 
+/** Appends a class to an HTML tag's attribute string without duplicating it. */
+function addClass(attributes, className) {
+  if (/\bclass="([^"]*)"/.test(attributes)) {
+    return attributes.replace(/\bclass="([^"]*)"/, (_match, classes) => `class="${classes} ${className}"`);
+  }
+  return `${attributes} class="${className}"`;
+}
+
 /** The opening heading and tagline take the scaffold's hero typography. */
 function hero(html) {
   return html
-    .replace(/<h1([^>]*)>/, '<h1$1 class="hero__title text-balance">')
+    .replace(/<h1([^>]*)>/, (_match, attributes) => `<h1${addClass(attributes, "hero__title")}>`)
     .replace(/<p>/, '<p class="hero__lead">')
     .replace(
       /(<h1[^>]*>[\s\S]*?<\/h1>)\s*(<p class="hero__lead">[\s\S]*?<\/p>)/,
@@ -133,16 +215,15 @@ function repoLinks(html) {
   return html.replace(/href="(?!https?:|#|mailto:|\/)([^"]+)"/g, `href="${REPO_URL}/$1"`);
 }
 
-/** The README's run of screenshots becomes the scaffold's carousel. */
 /** src + srcset for a slide, falling back to the original file. */
 function sources(shot) {
   if (!shot.variants?.length) return ` src="assets/${shot.file}"`;
   const largest = shot.variants[shot.variants.length - 1];
   const set = shot.variants.map((variant) => `assets/${variant.name} ${variant.width}w`).join(", ");
-  // Matches the slide width in components.css: min(78% of the container, 44rem).
-  return ` src="assets/${largest.name}" srcset="${set}" sizes="(min-width: 968px) 44rem, 78vw"`;
+  return ` src="assets/${largest.name}" srcset="${set}" sizes="${SLIDE_SIZES}"`;
 }
 
+/** The README's run of screenshots becomes the scaffold's carousel. */
 function carousel(screenshots) {
   if (screenshots.length === 0) return "";
 
@@ -202,7 +283,7 @@ export function renderReadme() {
   // The screenshot run is the only line made of nothing but images.
   const run = source.split("\n").find((line) => SCREENSHOT_LINE.test(line));
   const screenshots = run
-    ? [...run.matchAll(/!\[([^\]]*)\]\((?:assets|static)\/([^)]+)\)/g)].map((match) => ({
+    ? [...run.matchAll(REPO_ASSET)].map((match) => ({
         alt: match[1],
         file: match[2],
       }))
@@ -215,24 +296,19 @@ export function renderReadme() {
   );
 
   const cli = screenshots.length > 0 ? imageCli() : null;
-  if (screenshots.length > 0) mkdirSync(PUBLIC_DIR, { recursive: true });
   for (const shot of screenshots) {
-    const source = [join(REPO_ROOT, "assets", shot.file), join(REPO_ROOT, "static", shot.file)].find(existsSync);
-    if (!source) continue;
+    const sourceFile = resolveAsset(shot.file);
+    if (!sourceFile) continue;
     // The full-size original backs the click-to-expand preview and is the only
     // file shipped when ImageMagick is unavailable.
-    const destination = join(PUBLIC_DIR, shot.file);
-    mkdirSync(dirname(destination), { recursive: true });
-    copyFileSync(source, destination);
+    const destination = copyAsset(sourceFile, shot.file);
+    const dimensions = imageDimensions(destination) ?? (cli ? cliImageDimensions(cli, destination) : null);
+    if (dimensions) {
+      shot.width = dimensions.width;
+      shot.height = dimensions.height;
+    }
     if (!cli) continue;
-    shot.variants = resizeVariants(cli, source, shot.file);
-    const largest = shot.variants[shot.variants.length - 1];
-    const identify = ["-format", "%w %h", join(PUBLIC_DIR, largest.name)];
-    const output =
-      cli === "magick" ? execFileSync("magick", ["identify", ...identify]) : execFileSync("identify", identify);
-    const [width, height] = output.toString().trim().split(" ").map(Number);
-    shot.width = width;
-    shot.height = height;
+    shot.variants = resizeVariants(cli, sourceFile, shot.file);
   }
 
   const html = hero(codeBlocks(headingIds(repoLinks(marked.parse(markdown, { gfm: true, async: false })))));
@@ -242,15 +318,31 @@ export function renderReadme() {
 /** Injects the rendered README into index.html in dev and in the build. */
 export function readmePlugin() {
   let rendered = null;
+  let isBuild = false;
+  const watchedDirs = ASSET_DIRS.filter(existsSync);
+  const isWatched = (file) => file === README_PATH || watchedDirs.some((dir) => file.startsWith(`${dir}${sep}`));
+
   return {
     name: "feedmee-readme",
+    configResolved(config) {
+      isBuild = config.command === "build";
+    },
     // Write the images before Vite copies public/, otherwise the copies that
     // happen during transformIndexHtml are too late for the build output.
     buildStart() {
-      rendered = renderReadme();
+      if (isBuild) rendered = renderReadme();
+    },
+    configureServer(server) {
+      server.watcher.add([README_PATH, ...watchedDirs]);
+      server.watcher.on("all", (event, file) => {
+        if ((event === "add" || event === "change" || event === "unlink") && isWatched(file)) {
+          server.ws.send({ type: "full-reload" });
+        }
+      });
     },
     transformIndexHtml(html, ctx) {
       if (!ctx.filename.endsWith("/index.html")) return html;
+      if (!isBuild) return html.replace("<!--README-->", renderReadme());
       rendered ??= renderReadme();
       return html.replace("<!--README-->", rendered);
     },
