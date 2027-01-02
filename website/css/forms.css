@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    accent-color: var(--color-accent-soft, #7f1734);
+    accent-color: var(--color-accent, #7f1734);
   }
 
   /* Text entry fields (checkbox and radio are excluded so their native

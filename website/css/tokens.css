@@ -74,8 +74,9 @@
     --shadow-lg: 0 12px 32px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
 
     /* Brand ramps
-       Sage is the logo accent (#5a7c63); rose is its complement (hue + 180).
-       Every step keeps chroma low so the whole scheme stays muted. */
+       Rose matches the logo accent (#d9308a); sage is its complement (hue + 180)
+       and supplies the neutral text tones. Every step keeps chroma low so the
+       whole scheme stays muted. */
     --sage-1: #203325;
     --sage-2: #394d3f;
     --sage-3: #55695a;
@@ -105,11 +106,10 @@
     --color-border: light-dark(#dde1de, #3f4440);
     /* The header sits a step below the page, not above it. */
     --color-header-bg: light-dark(#e9eeea, #12170f);
-    /* Solid brand surfaces (buttons) use sage in both schemes; the complement
-       carries links and marks, so the two hues read as one family. */
+    /* Solid brand surfaces, buttons and headings use logo rose in both schemes;
+       sage stays in the neutral text tones, so the two hues read as one family. */
     --color-accent: light-dark(#cf2b83, #e46da9);
     --color-accent-hover: light-dark(#bd2677, #f07fb5);
-    --color-accent-soft: light-dark(#cf2b83, #e46da9);
     --color-accent-contrast: light-dark(#ffffff, #2a1e28);
     --color-complement: light-dark(var(--sage-2), var(--sage-5));
     /* Link slate, a step more saturated than the muted ramp. */
@@ -125,7 +125,7 @@
     --color-mark-text: light-dark(var(--rose-1), #f0eaf6);
 
     /* Focus */
-    --focus-ring-color: var(--color-accent-soft);
+    --focus-ring-color: var(--color-accent);
     --focus-ring-width: 2px;
     --focus-ring-offset: 2px;
 
