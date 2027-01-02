@@ -94,11 +94,12 @@
   }
 
   :where(th) {
-    font-weight: 700;
+    font-size: var(--text-md);
+    font-weight: 900;
   }
 
   :where(thead th) {
-    border-block-end-width: 2px;
+    border-block-end: 2px solid var(--color-text-muted);
   }
 
   /* Inline code and keyboard keys */
