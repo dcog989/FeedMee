@@ -11,6 +11,12 @@
     font-style: italic; /* italicize alt text while images load or fail */
   }
 
+  /* Inline badges inside prose paragraphs sit on the text baseline. */
+  :where(p) img {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
   :where(picture) {
     display: contents; /* let <img> participate in normal layout */
   }

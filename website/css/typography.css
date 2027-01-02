@@ -28,10 +28,25 @@
     font-size: var(--text-md, 1rem);
   }
 
-  /* Headings use the header's monospace family; balance them for even wrapping. */
+  /* Headings use the accent colour and monospace family; balance them for even wrapping. */
   :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--color-accent, inherit);
     font-family: var(--font-mono, monospace);
     text-wrap: balance;
+  }
+
+  /* Links use the link colour; navigation and components override it. */
+  :where(a) {
+    color: var(--color-link, inherit);
+  }
+
+  /* Section dividers use the accent colour with room to breathe. */
+  :where(hr) {
+    --flow-space: var(--space-10, 2.5rem);
+    margin-block: var(--space-10, 2.5rem);
+    border: 0;
+    border-block-start: 2px solid var(--color-accent, currentColor);
+    opacity: 1;
   }
 
   :where(p, li, blockquote) {
