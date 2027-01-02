@@ -13,8 +13,8 @@ const REPO_URL = "https://github.com/dcog989/FeedMee/blob/main";
 const REPO_ASSET = /!\[([^\]]*)\]\((?:assets|static)\/([^)]+)\)/g;
 // A line made of nothing but local repository images: the README's screenshot run.
 const SCREENSHOT_LINE = /^(?:\s*!\[[^\]]*\]\((?:assets|static)\/[^)]+\))+\s*$/m;
-// Carousel slides render at about 430 px wide, so 960 px covers 2x displays.
-const SLIDE_WIDTHS = [480, 960];
+// Slides are at most 44rem (704 px) wide, so 1440 px covers 2x displays.
+const SLIDE_WIDTHS = [480, 960, 1440];
 
 /** ImageMagick is a build tool, not a package dependency; without it the
  *  original file is served and only the responsive variants are skipped. */
@@ -111,7 +111,8 @@ function sources(shot) {
   if (!shot.variants?.length) return ` src="assets/${shot.file}"`;
   const largest = shot.variants[shot.variants.length - 1];
   const set = shot.variants.map((variant) => `assets/${variant.name} ${variant.width}w`).join(", ");
-  return ` src="assets/${largest.name}" srcset="${set}" sizes="(max-width: 640px) 92vw, 430px"`;
+  // Matches the slide width in components.css: min(78% of the container, 44rem).
+  return ` src="assets/${largest.name}" srcset="${set}" sizes="(min-width: 968px) 44rem, 78vw"`;
 }
 
 function carousel(screenshots) {
