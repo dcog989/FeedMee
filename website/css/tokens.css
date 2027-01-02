@@ -71,15 +71,20 @@
     --shadow-md: 0 4px 12px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5));
     --shadow-lg: 0 12px 32px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
 
-    /* Brand ramps
-       Rose matches the logo accent (#d9308a); sage is its complement (hue + 180)
-       and supplies the neutral text tones. Every step keeps chroma low so the
-       whole scheme stays muted. */
-    --sage-1: #203325;
-    --sage-2: #394d3f;
-    --sage-3: #55695a;
-    --sage-4: #718776;
-    --sage-5: #8fa594;
+    /* Neutral ramp — monochrome from lightest to darkest. */
+    --neutral-0: #ffffff;
+    --neutral-1: #f8f8f8;
+    --neutral-2: #f0f0f0;
+    --neutral-3: #ececec;
+    --neutral-4: #e0e0e0;
+    --neutral-5: #a6a6a6;
+    --neutral-6: #666666;
+    --neutral-7: #3f3f3f;
+    --neutral-8: #2e2e2e;
+    --neutral-9: #262626;
+    --neutral-10: #1a1a1a;
+    --neutral-11: #181818;
+    --neutral-12: #141414;
 
     --rose-1: #362934;
     --rose-2: #51424e;
@@ -95,21 +100,20 @@
     --slate-5: #95b0ba;
 
     /* Semantic colors (light-dark aware) */
-    --color-bg: light-dark(#f8fbf8, #171c18);
-    --color-surface: light-dark(#edf1ee, #252a26);
-    --color-surface-raised: light-dark(#ffffff, #2c332d);
-    --color-text: light-dark(var(--sage-1), #edf1ee);
-    --color-text-muted: light-dark(#606561, #a9b0ab);
-    --color-text-inverse: light-dark(#ffffff, var(--sage-1));
-    --color-border: light-dark(#dde1de, #3f4440);
+    --color-bg: light-dark(var(--neutral-1), var(--neutral-11));
+    --color-surface: light-dark(var(--neutral-2), var(--neutral-9));
+    --color-surface-raised: light-dark(var(--neutral-0), var(--neutral-8));
+    --color-text: light-dark(var(--neutral-10), var(--neutral-1));
+    --color-text-muted: light-dark(var(--neutral-6), var(--neutral-5));
+    --color-text-inverse: light-dark(var(--neutral-0), var(--neutral-10));
+    --color-border: light-dark(var(--neutral-4), var(--neutral-7));
     /* The header sits a step below the page, not above it. */
-    --color-header-bg: light-dark(#e9eeea, #12170f);
-    /* Solid brand surfaces, buttons and headings use logo rose in both schemes;
-       sage stays in the neutral text tones, so the two hues read as one family. */
+    --color-header-bg: light-dark(var(--neutral-3), var(--neutral-12));
+    /* Solid brand surfaces, buttons and headings use logo rose in both schemes. */
     --color-accent: light-dark(#cf2b83, #e46da9);
     --color-accent-hover: light-dark(#bd2677, #f07fb5);
     --color-accent-contrast: light-dark(#ffffff, #2a1e28);
-    --color-complement: light-dark(var(--sage-2), var(--sage-5));
+    --color-complement: light-dark(var(--neutral-7), var(--neutral-5));
     /* Link slate, a step more saturated than the muted ramp. */
     --color-link: light-dark(#2d6070, #7aaec0);
     /* The logo's accent colour (#d9308a). */
