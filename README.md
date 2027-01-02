@@ -25,7 +25,7 @@ A cross-platform desktop RSS/Atom feed reader, focused on performance and a mini
 - **Article Tagging:** Tags for categorization.
 - **Search:** Full-text search across article titles, authors, and summaries.
 - **Thumbnails:** Automatic og:image extraction with resizing, WebP caching, and configurable size.
-- **Local Privacy:** Feeds, articles, settings and tags stay on your machine. No accounts, no telemetry. Feed icons load from DuckDuckGo's icon service.
+- **Local Privacy:** Feeds, articles, settings and tags stay on your machine. No accounts, no telemetry. Feed icons load from the site itself, falling back to DuckDuckGo's icon service.
 - **Auto-Refresh:** Configurable periodic refresh (default 30 min) with 5 concurrent workers and a fixed 4 min per-feed debounce.
 - **Blocked Phrases:** Filter out articles containing unwanted phrases.
 - **Article Retention:** Configurable auto-pruning of old articles (default 90 days).
@@ -70,12 +70,13 @@ Build from source with `just package` (Arch/CachyOS) or `just bundle` (see [Deve
 
 ### Development
 
-Prerequisites: `bun install`
+Setup: `bun install` (`just init` also fetches the Rust crates).
 
 ```sh
 just                # Verify the repo: the same checks CI runs.
 just build          # Build release binary (no installers)
-just check          # Types, lint, and Clippy
+just bundle         # Build installers (AppImage, deb, rpm, NSIS)
+just check          # Lint, format check, conventions, types, tests, build, workflow lint
 just clean          # Remove build artifacts and node_modules
 just format         # Biome + rustfmt
 just test           # Vitest + cargo test
@@ -83,9 +84,10 @@ just run            # Starts the Vite dev server and Tauri with HMR.
 just package        # Build via makepkg (Arch / CachyOS)
 just install        # Install the built package (sudo)
 just website        # Start website dev server (HMR) @ http://localhost:5173/
+just website-build  # Static website into website/dist
 ```
 
-Dependencies: Bun, Rust (edition 2024, 1.85+).
+Dependencies: Bun, Rust (edition 2024, 1.101+).
 
 Linux: WebKitGTK 4.1, GTK 3, librsvg, patchelf. Arch/CachyOS: `webkit2gtk-4.1 gtk3 librsvg patchelf`. Debian/Ubuntu: `libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf`.
 

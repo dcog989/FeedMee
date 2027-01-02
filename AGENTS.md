@@ -24,7 +24,7 @@
 - `src/lib/feedActions.svelte.ts` — feed/folder CRUD
 - `src/lib/feedRefresh.svelte.ts` — concurrent feed refresh scheduler
 - `src/lib/keyboardNav.svelte.ts` — customizable keyboard shortcuts
-- `src/lib/utils/*.test.ts` — tests (vitest, jsdom)
+- `src/lib/**/*.test.ts` — tests (vitest, jsdom)
 - `src-tauri/src/commands/feeds.rs` — add-feed command (discovery lives in `connectors/`)
 - `src-tauri/src/commands/refresh.rs` — single-feed refresh
 - `src-tauri/src/commands/crud.rs` — article/folder/feed/tag CRUD, OPML import/export, search
@@ -33,19 +33,24 @@
 - `src-tauri/src/connectors/bluesky.rs` — Bluesky AT Protocol integration
 - `src-tauri/src/connectors/mod.rs` — connector registry
 - `src-tauri/src/db.rs` — db module root; schema/migrations in `db/schema.rs`, queries in `db/{articles,feeds,tags}.rs`
+- `website/index.html` — static website shell (header, footer, lightbox)
+- `website/readme.js` — renders README.md into the site, resizes screenshots, copies assets
+- `website/vite.config.js` — single-file website build
 
 ### Workflow
 
-- Install: `bun install`
-- Check: `just check` (tests, svelte-check, biome, rustfmt, clippy)
+- Install: `just init` (`bun install` + `cargo fetch`)
+- Check: `just check` (typos, biome lint/format, clippy, rustfmt, conventions, svelte-check, tests, build, workflow lint)
 - Dev: `just run`
 - Test: `just test` (vitest + `cargo test`)
-- Lint: `just lint` (biome)
+- Lint: `just lint` (typos + biome + clippy)
 - Format: `just format` (biome + `cargo fmt`)
 - Build: `just build` (`tauri build --no-bundle`)
+- Bundle: `just bundle` (`tauri build`, installers)
 - Package: `just package` (makepkg from `PKGBUILD`); install the result with `just install`
-- Clean: `just clean` (build artifacts and `node_modules`)
-- Version: `cog bump --auto` (hooks run `just check`, `just test`, `./scripts/sync_version.sh <version>`, then tag and push)
+- Clean: `just clean` (build artifacts, `node_modules`, website output)
+- Website: `just website` (dev server), `just website-build` (static build into `website/dist`)
+- Version: `cog bump --auto` (hooks check origin/main ancestry, run `just check` and `./scripts/sync_version.sh <version>`, then push branch and tag atomically)
 
 ### Tools
 
@@ -62,7 +67,7 @@
 
 - Allowed: `/home/bubba/Projects/FeedMee/` and all contained directories + files; `/tmp/*`
 - Read-Only: `.env*`, `.git/`, `.docs/ToDo.md`
-- Disallowed: `node_modules/`, `build/`, `.svelte-kit/`, `src-tauri/target/`, `src-tauri/gen/`, `bun.lock`, `src-tauri/Cargo.lock`
+- Disallowed: `node_modules/`, `build/`, `.svelte-kit/`, `src-tauri/target/`, `src-tauri/gen/`, `website/dist/`, `website/public/assets/`, `bun.lock`, `src-tauri/Cargo.lock`
 - Require confirmation: adding/removing dependencies, any operation outside project root
 - Do not delete files or make destructive changes without permission / confirmation.
 
