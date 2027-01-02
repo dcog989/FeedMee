@@ -6,6 +6,7 @@ import { appState, articleStore } from "#lib/store.svelte.js";
 import { bodyEmbedsImage, stripDuplicateTitle } from "#lib/utils/articleContent.js";
 import { getFavicon, getFaviconFallback, handleFaviconError } from "#lib/utils/favicon.js";
 import { findFeed } from "#lib/utils/feeds.js";
+import logoUrl from "../../../assets/feedmee.svg?url";
 import ArticleActions from "./article/ArticleActions.svelte";
 import ArticleContent from "./article/ArticleContent.svelte";
 import ReadingContextMenu from "./article/ReadingContextMenu.svelte";
@@ -175,7 +176,7 @@ function getFeedDomain(feedId: number): string {
   {:else}
     <div class="empty-state">
       <p class="empty-hint">Select an article to start reading</p>
-      <img src="/feedmee.svg" alt="" class="empty-logo">
+      <img src={logoUrl} alt="" class="empty-logo">
     </div>
   {/if}
 </main>

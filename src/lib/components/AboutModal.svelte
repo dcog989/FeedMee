@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import { tooltip } from "#lib/actions/tooltip.svelte.js";
 import { settingsStore } from "#lib/store.svelte.js";
+import logoUrl from "../../../assets/feedmee.svg?url";
 import Modal from "./Modal.svelte";
 
 let { isOpen = $bindable(false), onClose }: { isOpen: boolean; onClose: () => void } = $props();
@@ -65,7 +66,7 @@ async function saveLogLevel() {
     <button type="button" class="icon-btn close-btn" onclick={onClose} aria-label="Close">
       <X size={18} />
     </button>
-    <img src="/feedmee.svg" alt="FeedMee" class="logo">
+    <img src={logoUrl} alt="FeedMee" class="logo">
     <h2>FeedMee</h2>
     <p class="tagline">The seriously fast feed reader.</p>
     <p class="version">Version: {appInfo.version}</p>
