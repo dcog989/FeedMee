@@ -5,31 +5,32 @@
 @layer base {
   /* Heading scale */
   :where(h1) {
-    font-size: var(--text-4xl, 2.25rem);
+    font-size: var(--text-4xl, 2rem);
   }
 
   :where(h2) {
-    font-size: var(--text-3xl, 1.875rem);
-  }
-
-  :where(h3) {
     font-size: var(--text-2xl, 1.5rem);
   }
 
-  :where(h4) {
+  :where(h3) {
     font-size: var(--text-xl, 1.25rem);
   }
 
-  :where(h5) {
+  :where(h4) {
     font-size: var(--text-lg, 1.125rem);
   }
 
-  :where(h6) {
+  :where(h5) {
     font-size: var(--text-md, 1rem);
+  }
+
+  :where(h6) {
+    font-size: var(--text-sm, 0.875rem);
   }
 
   /* Headings use the accent colour and monospace family; balance them for even wrapping. */
   :where(h1, h2, h3, h4, h5, h6) {
+    --flow-space: var(--space-10, 2.5rem);
     color: var(--color-accent, inherit);
     font-family: var(--font-mono, monospace);
     text-wrap: balance;
@@ -43,7 +44,7 @@
   /* Section dividers use the accent colour with room to breathe. */
   :where(hr) {
     --flow-space: var(--space-10, 2.5rem);
-    margin-block: var(--space-10, 2.5rem);
+    margin-block: var(--space-10, 2.5rem) var(--space-6, 1.5rem);
     border: 0;
     border-block-start: 2px solid var(--color-accent, currentColor);
     opacity: 1;

@@ -156,11 +156,9 @@
 
   .hero__title {
     max-width: var(--measure-narrow, 24ch);
-    font-size: var(--text-5xl, 3rem);
   }
 
   .hero__lead {
-    max-width: var(--measure, 65ch);
     color: var(--color-text-muted, currentColor);
     font-size: var(--text-l, 1.25rem);
   }
