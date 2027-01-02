@@ -3,6 +3,45 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v1.30.0 - 2027-01-02
+#### Features
+- (**website**) add language labels and copy buttons to code blocks - (ef13b59) - dcog989
+- (**website**) open full-size screenshot in lightbox - (453dbe6) - dcog989
+- (**website**) add generated GitHub Pages site - (9b9df5d) - dcog989
+#### Bug Fixes
+- (**ci**) redeploy Pages when justfile or the workflow changes - (31a4780) - dcog989
+- (**tooltips**) increase tooltip text size - (8b2023c) - dcog989
+- (**website**) stop scroll anchoring from jittering the compact header - (e3ab2d9) - dcog989
+- (**website**) size carousel screenshots to their rendered slot - (0036b5b) - dcog989
+- (**website**) restore nav list marker reset - (9a1ab98) - dcog989
+- (**website**) clean up template markup and carousel state - (150f9ea) - dcog989
+- (**website**) share README asset helpers and watch sources - (d721bf2) - dcog989
+- (**website**) load the logo through Vite so the dev server serves it - (0b01415) - dcog989
+- (**website**) correct palette comments and drop duplicate accent token - (1f704db) - dcog989
+- (**website**) match screenshot sizes to slide width and add 1440w variant - (a8a1856) - dcog989
+- (**website**) support nested screenshot paths and escape alt text - (e97a783) - dcog989
+- (**website**) only open lightbox on plain clicks and avoid empty image src - (912b9cc) - dcog989
+#### Documentation
+- readme refined, new screenshot - (67ff119) - dcog989
+- align README and AGENTS with current recipes and website - (06933ef) - dcog989
+#### Refactoring
+- (**website**) rename neutral ramp to ui - (6fa2831) - dcog989
+- (**website**) drive neutral tokens from the monochrome ramp - (c2cc420) - dcog989
+- (**website**) fold site overrides into scaffold layers - (d7a4542) - dcog989
+- (**website**) move site overrides into unlayered stylesheet - (b92c0aa) - dcog989
+- use a single SVG source for logo assets - (b77f0ba) - dcog989
+#### Miscellaneous Chores
+- (**website**) remove dead CSS and redundant token fallbacks - (6875db1) - dcog989
+- updates - (bbf8b75) - dcog989
+#### Style
+- (**website**) tokenize remaining values and drop redundant rules - (c9ddaf4) - dcog989
+- (**website**) strengthen markdown table header border - (15fa374) - dcog989
+- (**website**) shrink heading scale and tighten section spacing - (6eec8a8) - dcog989
+- (**website**) colour horizontal rules with the accent and widen spacing - (a7b6e9c) - dcog989
+- (**website**) add accent top border to section headings - (d2035c6) - dcog989
+
+- - -
+
 ## v1.29.1 - 2027-01-01
 #### Bug Fixes
 - (**deps**) update zbus to 5.19.3 to fix RUSTSEC-2026-0752 - (3c419d7) - dcog989
