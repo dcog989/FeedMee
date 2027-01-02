@@ -13,9 +13,9 @@ A cross-platform desktop RSS/Atom feed reader, focused on performance and a mini
 
 ## Features
 
-- **Cross-Platform:** Native performance on Windows and Linux (via Tauri v2).
+- **Cross-Platform:** Native performance on Windows and Linux.
 - **Three-Pane Layout:** Classic, responsive interface with keyboard-driven pane navigation.
-- **Reader Mode:** Extracts full article content using `dom_smoothie` (Readability), stripping clutter.
+- **Reader Mode:** Extracts full article content using a Rust port of Readability.
 - **Feed Management:**
   - Auto-discovery of RSS/Atom links from URLs.
   - Drag-and-drop folder organization.
@@ -25,11 +25,11 @@ A cross-platform desktop RSS/Atom feed reader, focused on performance and a mini
 - **Article Tagging:** Tags for categorization.
 - **Search:** Full-text search across article titles, authors, and summaries.
 - **Thumbnails:** Automatic og:image extraction with resizing, WebP caching, and configurable size.
-- **Local Privacy:** Feeds, articles, settings and tags stay on your machine. No accounts, no telemetry. Feed icons load from the site itself, falling back to DuckDuckGo's icon service.
+- **Local Privacy:** Feeds, articles, settings and tags stay on your machine. No accounts, no cloud, no telemetry. Feed icons load from the site itself, falling back to DuckDuckGo's icon service.
 - **Auto-Refresh:** Configurable periodic refresh (default 30 min) with 5 concurrent workers and a fixed 4 min per-feed debounce.
 - **Blocked Phrases:** Filter out articles containing unwanted phrases.
 - **Article Retention:** Configurable auto-pruning of old articles (default 90 days).
-- **Customizable:** Dark/Light/System themes, configurable refresh intervals, thumbnail size, keyboard shortcut remapping, and log rotation.
+- **Customizable:** Dark/Light/System themes, thumbnail size, keyboard shortcut remapping, and log rotation.
 
 ---
 
