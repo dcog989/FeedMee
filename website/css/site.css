@@ -1,0 +1,148 @@
+/* --------------------------------------------------------------------------
+ * Site overrides — unlayered, so they win over the scaffold's layers.
+ * Only what the scaffold cannot know: brand mark sizing, badge images, the
+ * single screenshot layout, and the screenshot lightbox.
+ * -------------------------------------------------------------------------- */
+
+.hero {
+  padding-block-start: var(--flow-space, 1.5rem);
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-2xl, 1.75rem);
+}
+
+.site-brand__mark {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.site-header--compact .site-brand {
+  font-size: var(--text-lg, 1.125rem);
+}
+
+.site-header--compact .site-brand__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+main p img {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.carousel--single .carousel__track {
+  justify-content: center;
+}
+
+.screenshot__link {
+  display: block;
+  border-radius: var(--radius-lg, 0.75rem);
+  cursor: zoom-in;
+}
+
+.lightbox {
+  max-width: 96vw;
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg, 0.75rem);
+  background: transparent;
+  overflow: visible;
+}
+
+.lightbox::backdrop {
+  background-color: rgb(0 0 0 / 0.8);
+}
+
+/* Keep the page from scrolling behind the open modal dialog. */
+body:has(.lightbox[open]) {
+  overflow: hidden;
+}
+
+.lightbox__frame {
+  position: relative;
+}
+
+.lightbox__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 96vw;
+  max-height: 92vh;
+  border-radius: var(--radius-lg, 0.75rem);
+  box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / 0.12));
+  background-color: var(--color-bg, #fff);
+}
+
+.lightbox__close {
+  position: absolute;
+  inset-block-start: var(--space-3, 0.75rem);
+  inset-inline-end: var(--space-3, 0.75rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--color-text, currentColor);
+  background-color: color-mix(in oklab, var(--color-bg, #fff) 85%, transparent);
+  border: var(--border-width, 1px) solid var(--color-border, currentColor);
+  border-radius: var(--radius-full, 9999px);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.lightbox__close:hover {
+  background-color: var(--color-surface-raised, #fff);
+}
+
+/* The scaffold tints the bar from the page colour, which makes them the
+   same tone; the header sits a step darker but stays translucent. */
+.site-header {
+  background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 88%, transparent);
+}
+
+/* Scrolling down thins the bar further, so more of the page shows through. */
+.site-header--compact {
+  background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 72%, transparent);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4, 1rem);
+}
+
+.site-footer__inner p {
+  margin: 0;
+}
+
+.site-footer__inner > p:first-child {
+  margin-inline-end: auto;
+}
+
+.site-footer__github {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--color-text-muted, inherit);
+}
+
+.site-footer__github:hover {
+  color: var(--color-accent, inherit);
+}
+
+/* Links use the split-complement accent hue. */
+main :where(a) {
+  color: var(--color-link, inherit);
+}
+
+/* Titles use the accent colour directly. */
+:where(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-accent, inherit);
+}
