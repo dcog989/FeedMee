@@ -146,3 +146,9 @@ main :where(a) {
 :where(h1, h2, h3, h4, h5, h6) {
   color: var(--color-accent, inherit);
 }
+
+/* Section rules above h2 keep the accent colour without competing with it. */
+:where(h2) {
+  padding-block-start: var(--space-3, 0.75rem);
+  border-block-start: var(--border-width, 1px) solid var(--color-accent, currentColor);
+}
