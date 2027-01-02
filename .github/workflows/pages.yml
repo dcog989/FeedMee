@@ -6,6 +6,8 @@ on:
     # readme.js renders README.md and copies assets/ into the site at build time.
     paths:
       - "website/**"
+      - ".github/workflows/pages.yml"
+      - "justfile"
       - "README.md"
       - "assets/**"
       - "static/**"
