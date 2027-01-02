@@ -32,87 +32,6 @@
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/utilities.css">
     <link rel="stylesheet" href="css/printer.css" media="print">
-    <style>
-    /* Only what the scaffold cannot know: the brand mark it has no markup for,
-       badge images, which its reset makes block-level, and the single
-       screenshot layout. */
-    .site-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-family: var(--font-mono, monospace);
-      font-size: var(--text-2xl, 1.75rem);
-    }
-
-    .site-brand__mark {
-      width: 2.5rem;
-      height: 2.5rem;
-    }
-
-    .site-header--compact .site-brand {
-      font-size: var(--text-lg, 1.125rem);
-    }
-
-    .site-header--compact .site-brand__mark {
-      width: 1.75rem;
-      height: 1.75rem;
-    }
-
-    main p img {
-      display: inline-block;
-      vertical-align: middle;
-    }
-
-    .carousel--single .carousel__track {
-      justify-content: center;
-    }
-
-    /* The scaffold tints the bar from the page colour, which makes them the
-       same tone; the header sits a step darker but stays translucent. */
-    .site-header {
-      background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 88%, transparent);
-    }
-
-    /* Scrolling down thins the bar further, so more of the page shows through. */
-    .site-header--compact {
-      background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 72%, transparent);
-    }
-
-    .site-footer__inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-4, 1rem);
-    }
-
-    .site-footer__inner p {
-      margin: 0;
-    }
-
-    .site-footer__inner > p:first-child {
-      margin-inline-end: auto;
-    }
-
-    .site-footer__github {
-      display: inline-flex;
-      vertical-align: middle;
-      color: var(--color-text-muted, inherit);
-    }
-
-    .site-footer__github:hover {
-      color: var(--color-accent, inherit);
-    }
-
-    /* Links use the split-complement accent hue. */
-    main :where(a) {
-      color: var(--color-link, inherit);
-    }
-
-    /* Titles use the accent colour directly. */
-    :where(h1, h2, h3, h4, h5, h6) {
-      color: var(--color-accent, inherit);
-    }
-    </style>
   </head>
   <body>
     <a class="visually-hidden-focusable" href="#main">Skip to content</a>
@@ -230,6 +149,27 @@
       </div>
     </footer>
 
+    <dialog class="lightbox" id="lightbox" aria-label="Screenshot preview">
+      <div class="lightbox__frame">
+        <img class="lightbox__image" src="" alt="">
+        <button class="lightbox__close" type="button" aria-label="Close preview">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+    </dialog>
+
     <script>
     // Compact the site header while scrolling down; restore it on scroll up.
     const header = document.querySelector(".site-header");
@@ -325,6 +265,28 @@
     darkScheme.addEventListener("change", () => {
       if (!document.documentElement.dataset.theme) syncThemeColor();
     });
+
+    // Screenshot lightbox — click a screenshot to open the full-size original.
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImage = lightbox?.querySelector(".lightbox__image");
+    if (lightbox && lightboxImage) {
+      document.addEventListener("click", (event) => {
+        const trigger = event.target instanceof Element ? event.target.closest("[data-lightbox]") : null;
+        if (!trigger) return;
+        event.preventDefault();
+        const image = trigger.querySelector("img");
+        lightboxImage.src = trigger.getAttribute("href") ?? "";
+        lightboxImage.alt = image?.alt ?? "";
+        lightbox.showModal();
+      });
+      lightbox.querySelector(".lightbox__close")?.addEventListener("click", () => lightbox.close());
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) lightbox.close();
+      });
+      lightbox.addEventListener("close", () => {
+        lightboxImage.src = "";
+      });
+    }
 
     // Center-focused carousel with autoplay and manual controls.
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

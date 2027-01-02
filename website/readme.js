@@ -115,9 +115,11 @@ function carousel(screenshots) {
       ) => `<div class="carousel__slide${i === 0 ? " is-active" : ""}" role="group" aria-roledescription="slide" aria-label="${
         i + 1
       } of ${screenshots.length}"${i === 0 ? "" : ' aria-hidden="true"'}>
-                <img${sources(shot)} alt="${shot.alt}"${shot.width ? ` width="${shot.width}" height="${shot.height}"` : ""}${
-                  i === 0 ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'
-                }>
+                <a class="screenshot__link" href="assets/${shot.file}" data-lightbox aria-label="View full-size ${shot.alt}">
+                  <img${sources(shot)} alt="${shot.alt}"${shot.width ? ` width="${shot.width}" height="${shot.height}"` : ""}${
+                    i === 0 ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'
+                  }>
+                </a>
               </div>`,
     )
     .join("\n              ");
@@ -184,6 +186,8 @@ export function renderReadme() {
       copyFileSync(source, join(PUBLIC_DIR, shot.file));
       continue;
     }
+    // The full-size original backs the click-to-expand preview.
+    copyFileSync(source, join(PUBLIC_DIR, shot.file));
     shot.variants = resizeVariants(cli, source, shot.file);
     const largest = shot.variants[shot.variants.length - 1];
     const identify = ["-format", "%w %h", join(PUBLIC_DIR, largest.name)];
