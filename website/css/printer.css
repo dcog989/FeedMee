@@ -87,7 +87,8 @@
   .navigation,
   .pagination,
   .search-form,
-  .skip-link,
+  .visually-hidden,
+  .visually-hidden-focusable,
   .back-to-top,
   .cookie-consent,
   .advertisement,
@@ -192,7 +193,7 @@
   code,
   kbd,
   samp {
-    font-family: monospace;
+    font-family: var(--font-mono, monospace);
     font-size: var(--print-code-font-size);
     background-color: var(--print-code-bg-color) !important;
     border: 1px solid var(--print-border-color) !important;

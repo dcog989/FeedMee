@@ -7,8 +7,8 @@
  * Layer order: reset, tokens, base, components, utilities.
  * Unlayered styles (including printer.css and your own CSS) always win.
  *
- * Optional print support (see the Print Stylesheet section of README.md):
- *   @import url("./printer.css");
+ * Optional print support lives in printer.css and is linked with
+ * media="print" in index.html.
  */
 
 @layer reset, tokens, base, components, utilities;

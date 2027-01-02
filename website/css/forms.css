@@ -15,7 +15,7 @@
     background-color: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-sm);
-    padding: 0.375em 0.625em;
+    padding: var(--space-1-5) var(--space-2-5);
   }
 
   /* Buttons */
@@ -23,7 +23,7 @@
     background-color: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-sm);
-    padding: 0.375em 0.75em;
+    padding: var(--space-1-5) var(--space-3);
   }
 
   /* Selects get a chevron so they read as expandable */
@@ -31,20 +31,24 @@
     -webkit-appearance: none;
     appearance: none;
     padding-inline-end: 2em;
-    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23727c83' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+      linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.25em) 50%,
+      calc(100% - 0.9em) 50%;
+    background-size: 0.35em 0.35em;
     background-repeat: no-repeat;
-    background-position: right 0.5em center;
-    background-size: 1em auto;
   }
 
   :where(select[multiple], select[size]:not([size="1"])) {
     background-image: none;
-    padding-inline-end: 0.625em;
+    padding-inline-end: var(--space-2-5);
   }
 
   :where(optgroup) {
     font-style: normal;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   /* Checkboxes and radios scale with font size and use the accent color */
@@ -83,8 +87,8 @@
   /* File buttons — match the scaffold's button defaults.
      (Pseudo-elements cannot live inside :where()/:is().) */
   input[type="file"]::file-selector-button {
-    margin-inline-end: 0.5em;
-    padding: 0.375em 0.75em;
+    margin-inline-end: var(--space-2);
+    padding: var(--space-1-5) var(--space-3);
     color: var(--color-text);
     background-color: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
@@ -105,8 +109,8 @@
   }
 
   :where(legend) {
-    padding-inline: 0.5em;
-    font-weight: 600;
+    padding-inline: var(--space-2);
+    font-weight: var(--font-weight-semibold);
   }
 
   /* Checkbox/radio labels — align the control with its text. Options stay in

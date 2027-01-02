@@ -64,7 +64,7 @@
 
   :where(h1, h2, h3, h4, h5, h6) {
     font-size: inherit; /* reset: an explicit scale is applied in typography.css */
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     line-height: var(--leading-tight);
     margin: 0;
   }
@@ -92,7 +92,7 @@
     font-family: var(--font-mono);
     /* Absolute, not em/%: relative units on monospace resolve against the
        browser's smaller "fixed" default (13px), shrinking the text. */
-    font-size: 1rem;
+    font-size: var(--text-md);
   }
 
   :where(pre) {
@@ -118,7 +118,7 @@
 
   :where(hr) {
     border: 0;
-    border-top: 1px solid currentColor;
+    border-top: var(--border-width) solid currentColor;
     margin: 0;
     opacity: 0.25;
   }
@@ -253,20 +253,20 @@
   :where(dialog) {
     background: var(--color-bg);
     color: inherit;
-    border: 1px solid currentColor;
+    border: var(--border-width) solid currentColor;
     border-radius: var(--radius-md);
     margin: auto;
     padding: var(--space-6);
   }
 
   :where(dialog)::backdrop {
-    background-color: rgb(0 0 0 / 0.4);
+    background-color: var(--color-backdrop);
   }
 
   :where([popover]) {
     background: var(--color-bg);
     color: inherit;
-    border: 1px solid currentColor;
+    border: var(--border-width) solid currentColor;
     border-radius: var(--radius-md);
     margin: auto;
     padding: var(--space-4);

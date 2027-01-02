@@ -10,7 +10,7 @@
   /* Page rhythm — space stacked sections inside <main>
      ---------------------------------------------------------------- */
   main > section + section {
-    margin-block-start: clamp(var(--space-12), 8vw, var(--space-20));
+    margin-block-start: var(--section-gap);
   }
 
   /* Offset in-page anchors so the sticky header never covers a target */
@@ -24,8 +24,8 @@
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-sticky);
-    background-color: color-mix(in oklab, var(--color-header-bg) 88%, transparent);
-    backdrop-filter: blur(8px);
+    background-color: var(--color-header-bg-translucent);
+    backdrop-filter: blur(var(--backdrop-blur));
     border-block-end: var(--border-width) solid var(--color-border);
     transition: background-color var(--duration-base) var(--ease-out);
   }
@@ -37,7 +37,9 @@
     justify-content: space-between;
     gap: var(--space-4);
     padding-block: var(--space-3);
-    transition: padding-block var(--duration-base) var(--ease-out);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      padding-block var(--duration-base) var(--ease-out);
   }
 
   .site-header__end {
@@ -53,24 +55,21 @@
     gap: var(--space-2);
     font-family: var(--font-mono);
     font-size: var(--text-2xl);
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-text);
     text-decoration: none;
     transition: font-size var(--duration-base) var(--ease-out);
   }
 
   .site-brand__mark {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--brand-mark-size);
+    height: var(--brand-mark-size);
   }
 
   .site-nav__list {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
   .site-nav__link {
@@ -93,10 +92,11 @@
      The `--compact` modifier shrinks the bar while scrolling down. */
   .site-header--compact .site-header__inner {
     padding-block: var(--space-1);
+    opacity: var(--opacity-subtle);
   }
 
   .site-header--compact {
-    background-color: color-mix(in oklab, var(--color-header-bg) 72%, transparent);
+    background-color: var(--color-header-bg-compact);
   }
 
   .site-header--compact .site-brand {
@@ -104,8 +104,8 @@
   }
 
   .site-header--compact .site-brand__mark {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--brand-mark-size-compact);
+    height: var(--brand-mark-size-compact);
   }
 
   .site-header--compact .site-nav__link {
@@ -119,17 +119,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--control-size-sm);
+    height: var(--control-size-sm);
     padding: 0;
     color: var(--color-text);
     background-color: transparent;
     border: var(--border-width) solid transparent;
     border-radius: var(--radius-md);
     cursor: pointer;
-    transition:
-      background-color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out);
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
   .theme-toggle:hover {
@@ -138,8 +136,8 @@
 
   .theme-toggle__icon {
     display: none;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
   }
 
   .theme-toggle[data-mode="system"] .theme-toggle__icon--system,
@@ -165,10 +163,6 @@
 
   /* Carousel — centered slides with edge fades and hover-revealed controls
      ---------------------------------------------------------------- */
-  .carousel {
-    --carousel-slide-size: min(78%, 44rem);
-  }
-
   .carousel__viewport {
     position: relative;
     overflow: hidden;
@@ -177,9 +171,6 @@
   .carousel__track {
     display: flex;
     gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
     transition: transform var(--duration-slow) var(--ease-out);
     will-change: transform;
   }
@@ -191,9 +182,8 @@
   /* Dim and desaturate off-slides so the active (centered) image is the focus. */
   .carousel__slide {
     flex: 0 0 var(--carousel-slide-size);
-    margin: 0;
-    opacity: 0.5;
-    filter: grayscale(1);
+    opacity: var(--opacity-dim);
+    filter: var(--filter-dim);
     transition:
       opacity var(--duration-base) var(--ease-out),
       filter var(--duration-base) var(--ease-out);
@@ -217,7 +207,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline: 0;
-    z-index: 2;
+    z-index: var(--z-controls);
     pointer-events: none;
     transition: opacity var(--duration-base) var(--ease-out);
   }
@@ -226,20 +216,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--control-size-md);
+    height: var(--control-size-md);
     padding: 0;
     color: var(--color-text);
-    background-color: color-mix(in oklab, var(--color-bg) 80%, transparent);
+    background-color: var(--color-control-bg);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-full);
     box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(var(--backdrop-blur));
     cursor: pointer;
     pointer-events: auto;
-    transition:
-      background-color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out);
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
   .carousel__control:hover {
@@ -348,8 +336,8 @@
   }
 
   .lightbox {
-    max-width: 96vw;
-    max-height: 92vh;
+    max-width: var(--lightbox-max-inline);
+    max-height: var(--lightbox-max-block);
     padding: 0;
     border: 0;
     border-radius: var(--radius-lg);
@@ -358,7 +346,7 @@
   }
 
   .lightbox::backdrop {
-    background-color: rgb(0 0 0 / 0.8);
+    background-color: var(--color-backdrop-strong);
   }
 
   /* Keep the page from scrolling behind the open modal dialog. */
@@ -374,8 +362,8 @@
     display: block;
     width: auto;
     height: auto;
-    max-width: 96vw;
-    max-height: 92vh;
+    max-width: var(--lightbox-max-inline);
+    max-height: var(--lightbox-max-block);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     background-color: var(--color-bg);
@@ -388,14 +376,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--control-size-sm);
+    height: var(--control-size-sm);
     padding: 0;
     color: var(--color-text);
-    background-color: color-mix(in oklab, var(--color-bg) 85%, transparent);
+    background-color: var(--color-control-bg);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-full);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(var(--backdrop-blur));
     cursor: pointer;
   }
 
@@ -421,17 +409,12 @@
     gap: var(--space-4);
   }
 
-  .site-footer__inner p {
-    margin: 0;
-  }
-
-  .site-footer__inner > p:first-child {
+  .site-footer__tagline {
     margin-inline-end: auto;
   }
 
   .site-footer__github {
     display: inline-flex;
-    vertical-align: middle;
     color: var(--color-text-muted);
   }
 

@@ -26,9 +26,17 @@
     --leading-tight: 1.25;
     --leading-base: 1.5;
 
+    /* Font weights */
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-black: 900;
+
     /* Spacing scale */
+    --space-0-5: 0.125rem;
     --space-1: 0.25rem;
+    --space-1-5: 0.375rem;
     --space-2: 0.5rem;
+    --space-2-5: 0.625rem;
     --space-3: 0.75rem;
     --space-4: 1rem;
     --space-6: 1.5rem;
@@ -46,6 +54,23 @@
     --measure: 65ch;
     --measure-narrow: 24ch;
     --gutter: clamp(var(--space-4), 4vw, var(--space-8));
+    --section-gap: clamp(var(--space-12), 8vw, var(--space-20));
+    --carousel-slide-size: min(78%, 44rem);
+    --lightbox-max-inline: 96vw;
+    --lightbox-max-block: 92vh;
+
+    /* Control and icon sizes */
+    --control-size-sm: 2.25rem;
+    --control-size-md: 2.75rem;
+    --icon-size-sm: 1.125rem;
+    --brand-mark-size: 2.5rem;
+    --brand-mark-size-compact: 1.75rem;
+
+    /* Effects */
+    --backdrop-blur: 8px;
+    --filter-dim: grayscale(1);
+    --opacity-subtle: 0.65;
+    --opacity-dim: 0.5;
 
     /* Radii */
     --radius-sm: 0.25rem;
@@ -85,6 +110,11 @@
     --color-border: light-dark(var(--neutral-4), var(--neutral-7));
     /* The header sits a step below the page, not above it. */
     --color-header-bg: light-dark(var(--neutral-3), var(--neutral-12));
+    --color-header-bg-translucent: color-mix(in oklab, var(--color-header-bg) 88%, transparent);
+    --color-header-bg-compact: color-mix(in oklab, var(--color-header-bg) 72%, transparent);
+    --color-control-bg: color-mix(in oklab, var(--color-bg) 80%, transparent);
+    --color-backdrop: rgb(0 0 0 / 0.4);
+    --color-backdrop-strong: rgb(0 0 0 / 0.8);
     /* Solid brand surfaces, buttons and headings use logo rose in both schemes. */
     --color-accent: light-dark(#cf2b83, #e46da9);
     --color-link: light-dark(#2d6070, #7aaec0);
@@ -103,6 +133,7 @@
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Z-index scale */
+    --z-controls: 2;
     --z-sticky: 100;
   }
 

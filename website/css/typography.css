@@ -46,7 +46,7 @@
     --flow-space: var(--space-10);
     margin-block: var(--space-10) var(--space-6);
     border: 0;
-    border-block-start: 2px solid var(--color-accent);
+    border-block-start: calc(var(--border-width) * 2) solid var(--color-accent);
     opacity: 1;
   }
 
@@ -72,7 +72,7 @@
   :where(blockquote) {
     margin-inline: 0;
     padding-inline-start: var(--space-4);
-    border-inline-start: 3px solid var(--color-border);
+    border-inline-start: calc(var(--border-width) * 3) solid var(--color-border);
   }
 
   /* Tables — the reset zeroes cell padding; rebuild a readable default. */
@@ -89,34 +89,34 @@
 
   :where(th, td) {
     padding: var(--space-2) var(--space-3);
-    border-block-end: 1px solid var(--color-border);
+    border-block-end: var(--border-width) solid var(--color-border);
     text-align: start;
   }
 
   :where(th) {
     font-size: var(--text-md);
-    font-weight: 900;
+    font-weight: var(--font-weight-black);
   }
 
   :where(thead th) {
-    border-block-end: 2px solid var(--color-text-muted);
+    border-block-end: calc(var(--border-width) * 2) solid var(--color-text-muted);
   }
 
   /* Inline code and keyboard keys */
   :where(code, kbd, samp) {
     background-color: var(--color-surface);
     border-radius: var(--radius-sm);
-    padding: 0.125em 0.375em;
+    padding: var(--space-0-5) var(--space-1-5);
   }
 
   :where(kbd) {
-    border: 1px solid var(--color-border);
-    box-shadow: 0 1px 0 var(--color-border);
+    border: var(--border-width) solid var(--color-border);
+    box-shadow: 0 var(--border-width) 0 var(--color-border);
   }
 
   :where(pre) {
     background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-md);
     padding: var(--space-4);
   }
