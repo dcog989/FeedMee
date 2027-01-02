@@ -33,7 +33,9 @@ function resizeVariants(cli, source, file) {
   const stem = file.replace(/\.[^.]+$/, "");
   return SLIDE_WIDTHS.map((width) => {
     const name = `${stem}-${width}w.webp`;
-    execFileSync(cli, [source, "-resize", `${width}x`, "-quality", "80", join(PUBLIC_DIR, name)]);
+    const destination = join(PUBLIC_DIR, name);
+    mkdirSync(dirname(destination), { recursive: true });
+    execFileSync(cli, [source, "-resize", `${width}x`, "-quality", "80", destination]);
     return { name, width };
   });
 }
@@ -45,10 +47,18 @@ function localAssets(markdown) {
 
   for (const file of files) {
     const source = [join(REPO_ROOT, "assets", file), join(REPO_ROOT, "static", file)].find(existsSync);
-    if (source) copyFileSync(source, join(PUBLIC_DIR, file));
+    if (!source) continue;
+    const destination = join(PUBLIC_DIR, file);
+    mkdirSync(dirname(destination), { recursive: true });
+    copyFileSync(source, destination);
   }
 
   return markdown.replace(REPO_ASSET, (_match, alt, file) => `![${alt}](assets/${file})`);
+}
+
+/** Escapes text for use in HTML attributes. */
+function escapeHtml(text) {
+  return text.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
 }
 
 /** Text of a rendered fragment with its inline markup dropped. */
@@ -115,8 +125,8 @@ function carousel(screenshots) {
       ) => `<div class="carousel__slide${i === 0 ? " is-active" : ""}" role="group" aria-roledescription="slide" aria-label="${
         i + 1
       } of ${screenshots.length}"${i === 0 ? "" : ' aria-hidden="true"'}>
-                <a class="screenshot__link" href="assets/${shot.file}" data-lightbox aria-label="View full-size ${shot.alt}">
-                  <img${sources(shot)} alt="${shot.alt}"${shot.width ? ` width="${shot.width}" height="${shot.height}"` : ""}${
+                <a class="screenshot__link" href="assets/${shot.file}" data-lightbox aria-label="View full-size ${escapeHtml(shot.alt)}">
+                  <img${sources(shot)} alt="${escapeHtml(shot.alt)}"${shot.width ? ` width="${shot.width}" height="${shot.height}"` : ""}${
                     i === 0 ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'
                   }>
                 </a>
@@ -165,12 +175,12 @@ export function renderReadme() {
   const screenshots = run
     ? [...run.matchAll(/!\[([^\]]*)\]\((?:assets|static)\/([^)]+)\)/g)].map((match) => ({
         alt: match[1],
-        file: match[2].split("/").pop(),
+        file: match[2],
       }))
     : [];
 
   // Strip before copying: the brand mark is in the header and the screenshots
-  // become the carousel, so neither original needs to ship.
+  // become the carousel.
   const markdown = localAssets(
     source.replace(/^!\[[^\]]*\]\([^)]*logo[^)]*\)\s*/im, "").replace(SCREENSHOT_LINE, "<!--SCREENSHOTS-->"),
   );
@@ -178,16 +188,14 @@ export function renderReadme() {
   const cli = screenshots.length > 0 ? imageCli() : null;
   if (screenshots.length > 0) mkdirSync(PUBLIC_DIR, { recursive: true });
   for (const shot of screenshots) {
-    const source = join(REPO_ROOT, "assets", shot.file);
-    if (!existsSync(source)) continue;
-    // Without ImageMagick the original is shipped as-is; a missing copy would
-    // leave the carousel pointing at files that were never written.
-    if (!cli) {
-      copyFileSync(source, join(PUBLIC_DIR, shot.file));
-      continue;
-    }
-    // The full-size original backs the click-to-expand preview.
-    copyFileSync(source, join(PUBLIC_DIR, shot.file));
+    const source = [join(REPO_ROOT, "assets", shot.file), join(REPO_ROOT, "static", shot.file)].find(existsSync);
+    if (!source) continue;
+    // The full-size original backs the click-to-expand preview and is the only
+    // file shipped when ImageMagick is unavailable.
+    const destination = join(PUBLIC_DIR, shot.file);
+    mkdirSync(dirname(destination), { recursive: true });
+    copyFileSync(source, destination);
+    if (!cli) continue;
     shot.variants = resizeVariants(cli, source, shot.file);
     const largest = shot.variants[shot.variants.length - 1];
     const identify = ["-format", "%w %h", join(PUBLIC_DIR, largest.name)];
