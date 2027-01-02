@@ -6,8 +6,7 @@
  * - :where() keeps selector specificity at 0, so overrides are easy without !important.
  * - appearance: none strips native form styling for a consistent canvas
  *   (usable defaults are restored in the base layer, forms.css).
- * - Values are token-driven (see tokens.css) with inline fallbacks for
- *   standalone use.
+ * - Values are token-driven (see tokens.css).
  */
 
 @layer reset {
@@ -22,7 +21,7 @@
   /* 2. Document
      ---------------------------------------------------------------- */
   :where(html) {
-    line-height: var(--leading-base, 1.5);
+    line-height: var(--leading-base);
     -webkit-text-size-adjust: 100%; /* prevent iOS font-size adjustments */
     tab-size: 4; /* standardize tab size */
   }
@@ -45,9 +44,9 @@
      ---------------------------------------------------------------- */
   :where(body) {
     margin: 0;
-    background-color: var(--color-bg, #ffffff);
-    color: var(--color-text, #36454f);
-    font-family: var(--font-sans, sans-serif);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
     overflow-wrap: break-word; /* prevent layout blowout from long unspaced text */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -66,7 +65,7 @@
   :where(h1, h2, h3, h4, h5, h6) {
     font-size: inherit; /* reset: an explicit scale is applied in typography.css */
     font-weight: 700;
-    line-height: var(--leading-tight, 1.25);
+    line-height: var(--leading-tight);
     margin: 0;
   }
 
@@ -90,7 +89,7 @@
   }
 
   :where(code, kbd, samp, pre) {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-mono);
     /* Absolute, not em/%: relative units on monospace resolve against the
        browser's smaller "fixed" default (13px), shrinking the text. */
     font-size: 1rem;
@@ -247,17 +246,17 @@
   }
 
   :where(mark) {
-    background-color: var(--color-mark-bg, #ff0);
-    color: var(--color-mark-text, #000);
+    background-color: var(--color-mark-bg);
+    color: var(--color-mark-text);
   }
 
   :where(dialog) {
-    background: var(--color-bg, #fff);
+    background: var(--color-bg);
     color: inherit;
     border: 1px solid currentColor;
-    border-radius: var(--radius-md, 0.5rem);
+    border-radius: var(--radius-md);
     margin: auto;
-    padding: var(--space-6, 1.5rem);
+    padding: var(--space-6);
   }
 
   :where(dialog)::backdrop {
@@ -265,11 +264,11 @@
   }
 
   :where([popover]) {
-    background: var(--color-bg, #fff);
+    background: var(--color-bg);
     color: inherit;
     border: 1px solid currentColor;
-    border-radius: var(--radius-md, 0.5rem);
+    border-radius: var(--radius-md);
     margin: auto;
-    padding: var(--space-4, 1rem);
+    padding: var(--space-4);
   }
 }

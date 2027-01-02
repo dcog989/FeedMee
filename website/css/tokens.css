@@ -3,7 +3,7 @@
  *
  * Colors use light-dark() and follow the declared color-scheme, so no
  * @media (prefers-color-scheme) duplication is required. Every consumer
- * references a token as var(--token, fallback) so files also work standalone.
+ * references a token as var(--token).
  */
 
 @layer tokens {
@@ -12,33 +12,25 @@
 
     /* Font families */
     --font-sans: sans-serif;
-    --font-serif: serif;
     --font-mono: monospace;
 
     /* Type scale — fluid from --text-xl up so display text scales with the viewport */
-    --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-md: 1rem;
     --text-lg: 1.125rem;
     --text-xl: clamp(1.25rem, 1.11rem + 0.62vw, 1.5rem);
     --text-2xl: clamp(1.5rem, 1.26rem + 1.09vw, 2rem);
-    --text-3xl: clamp(1.875rem, 1.5rem + 1.7vw, 2.5rem);
     --text-4xl: clamp(2.25rem, 1.7rem + 2.5vw, 3.25rem);
-    --text-5xl: clamp(3rem, 2.2rem + 3.6vw, 4.5rem);
-    --text-6xl: clamp(3.75rem, 2.7rem + 4.7vw, 5.5rem);
 
     /* Line heights */
     --leading-tight: 1.25;
     --leading-base: 1.5;
-    --leading-relaxed: 1.75;
 
     /* Spacing scale */
-    --space-0: 0;
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
     --space-4: 1rem;
-    --space-5: 1.25rem;
     --space-6: 1.5rem;
     --space-8: 2rem;
     --space-10: 2.5rem;
@@ -59,12 +51,10 @@
     --radius-sm: 0.25rem;
     --radius-md: 0.5rem;
     --radius-lg: 0.75rem;
-    --radius-xl: 1rem;
     --radius-full: 9999px;
 
     /* Borders */
     --border-width: 1px;
-    --border-style: solid;
 
     /* Shadows */
     --shadow-sm: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
@@ -86,45 +76,20 @@
     --neutral-11: #181818;
     --neutral-12: #141414;
 
-    --rose-1: #362934;
-    --rose-2: #51424e;
-    --rose-3: #6d5e6a;
-    --rose-4: #8b7a88;
-    --rose-5: #aa98a6;
-
-    /* Links take their own hue, #5a737c, kept at the same low chroma. */
-    --slate-1: #2f464f;
-    --slate-2: #445c65;
-    --slate-3: #5a737c;
-    --slate-4: #77919a;
-    --slate-5: #95b0ba;
-
     /* Semantic colors (light-dark aware) */
     --color-bg: light-dark(var(--neutral-1), var(--neutral-11));
     --color-surface: light-dark(var(--neutral-2), var(--neutral-9));
     --color-surface-raised: light-dark(var(--neutral-0), var(--neutral-8));
     --color-text: light-dark(var(--neutral-10), var(--neutral-1));
     --color-text-muted: light-dark(var(--neutral-6), var(--neutral-5));
-    --color-text-inverse: light-dark(var(--neutral-0), var(--neutral-10));
     --color-border: light-dark(var(--neutral-4), var(--neutral-7));
     /* The header sits a step below the page, not above it. */
     --color-header-bg: light-dark(var(--neutral-3), var(--neutral-12));
     /* Solid brand surfaces, buttons and headings use logo rose in both schemes. */
     --color-accent: light-dark(#cf2b83, #e46da9);
-    --color-accent-hover: light-dark(#bd2677, #f07fb5);
-    --color-accent-contrast: light-dark(#ffffff, #2a1e28);
-    --color-complement: light-dark(var(--neutral-7), var(--neutral-5));
-    /* Link slate, a step more saturated than the muted ramp. */
     --color-link: light-dark(#2d6070, #7aaec0);
-    /* The logo's accent colour (#d9308a). */
-    --color-brand: #d9308a;
-    --color-success: light-dark(#4a7350, #8fb894);
-    --color-warning: light-dark(#7d6335, #d6b87a);
-    --color-danger: light-dark(#8a4747, #d49a9a);
-    --color-danger-contrast: light-dark(#ffffff, #2a1010);
-    --color-info: light-dark(#46697d, #93b6c9);
     --color-mark-bg: light-dark(#efeafa, #3b3446);
-    --color-mark-text: light-dark(var(--rose-1), #f0eaf6);
+    --color-mark-text: light-dark(#362934, #f0eaf6);
 
     /* Focus */
     --focus-ring-color: var(--color-accent);
@@ -136,17 +101,9 @@
     --duration-base: 250ms;
     --duration-slow: 400ms;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
-    --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
 
     /* Z-index scale */
-    --z-base: 0;
-    --z-raised: 10;
     --z-sticky: 100;
-    --z-overlay: 200;
-    --z-modal: 300;
-    --z-toast: 400;
-    --z-max: 9999;
   }
 
   /* Manual theme override — set data-theme="light" or "dark" on <html>.

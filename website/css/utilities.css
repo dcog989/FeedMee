@@ -4,17 +4,17 @@
 
 @layer utilities {
   .container {
-    width: min(100% - 2 * var(--gutter, 2rem), var(--container-max, 72rem));
+    width: min(100% - 2 * var(--gutter), var(--container-max));
     margin-inline: auto;
   }
 
   .max-w-prose {
-    max-width: var(--measure, 65ch);
+    max-width: var(--measure);
   }
 
   /* Flow — the single owner of vertical rhythm between stacked content. */
   .flow > * + * {
-    margin-block-start: var(--flow-space, 1.5rem);
+    margin-block-start: var(--flow-space);
   }
 
   .flow > :first-child {

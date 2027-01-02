@@ -5,48 +5,48 @@
 @layer base {
   /* Heading scale */
   :where(h1) {
-    font-size: var(--text-4xl, 2rem);
+    font-size: var(--text-4xl);
   }
 
   :where(h2) {
-    font-size: var(--text-2xl, 1.5rem);
+    font-size: var(--text-2xl);
   }
 
   :where(h3) {
-    font-size: var(--text-xl, 1.25rem);
+    font-size: var(--text-xl);
   }
 
   :where(h4) {
-    font-size: var(--text-lg, 1.125rem);
+    font-size: var(--text-lg);
   }
 
   :where(h5) {
-    font-size: var(--text-md, 1rem);
+    font-size: var(--text-md);
   }
 
   :where(h6) {
-    font-size: var(--text-sm, 0.875rem);
+    font-size: var(--text-sm);
   }
 
   /* Headings use the accent colour and monospace family; balance them for even wrapping. */
   :where(h1, h2, h3, h4, h5, h6) {
-    --flow-space: var(--space-10, 2.5rem);
-    color: var(--color-accent, inherit);
-    font-family: var(--font-mono, monospace);
+    --flow-space: var(--space-10);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
     text-wrap: balance;
   }
 
   /* Links use the link colour; navigation and components override it. */
   :where(a) {
-    color: var(--color-link, inherit);
+    color: var(--color-link);
   }
 
   /* Section dividers use the accent colour with room to breathe. */
   :where(hr) {
-    --flow-space: var(--space-10, 2.5rem);
-    margin-block: var(--space-10, 2.5rem) var(--space-6, 1.5rem);
+    --flow-space: var(--space-10);
+    margin-block: var(--space-10) var(--space-6);
     border: 0;
-    border-block-start: 2px solid var(--color-accent, currentColor);
+    border-block-start: 2px solid var(--color-accent);
     opacity: 1;
   }
 
@@ -57,7 +57,7 @@
   /* Lists — the reset removes markers; restore them for prose content.
      Structural lists (nav, cards, carousels) opt out in the components layer. */
   :where(ul, ol) {
-    padding-inline-start: var(--space-6, 1.5rem);
+    padding-inline-start: var(--space-6);
   }
 
   :where(ul) {
@@ -71,25 +71,25 @@
   /* Block quotes */
   :where(blockquote) {
     margin-inline: 0;
-    padding-inline-start: var(--space-4, 1rem);
-    border-inline-start: 3px solid var(--color-border, currentColor);
+    padding-inline-start: var(--space-4);
+    border-inline-start: 3px solid var(--color-border);
   }
 
   /* Tables — the reset zeroes cell padding; rebuild a readable default. */
   :where(table) {
     width: 100%;
-    font-size: var(--text-sm, 0.875rem);
+    font-size: var(--text-sm);
   }
 
   :where(caption) {
-    margin-block-end: var(--space-2, 0.5rem);
-    color: var(--color-text-muted, currentColor);
+    margin-block-end: var(--space-2);
+    color: var(--color-text-muted);
     text-align: start;
   }
 
   :where(th, td) {
-    padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
-    border-block-end: 1px solid var(--color-border, currentColor);
+    padding: var(--space-2) var(--space-3);
+    border-block-end: 1px solid var(--color-border);
     text-align: start;
   }
 
@@ -103,21 +103,21 @@
 
   /* Inline code and keyboard keys */
   :where(code, kbd, samp) {
-    background-color: var(--color-surface, #f5f6f7);
-    border-radius: var(--radius-sm, 0.25rem);
+    background-color: var(--color-surface);
+    border-radius: var(--radius-sm);
     padding: 0.125em 0.375em;
   }
 
   :where(kbd) {
-    border: 1px solid var(--color-border, currentColor);
-    box-shadow: 0 1px 0 var(--color-border, currentColor);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 1px 0 var(--color-border);
   }
 
   :where(pre) {
-    background-color: var(--color-surface, #f5f6f7);
-    border: 1px solid var(--color-border, currentColor);
-    border-radius: var(--radius-md, 0.5rem);
-    padding: var(--space-4, 1rem);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
   }
 
   :where(pre code) {

@@ -2,7 +2,7 @@
  * CSS Scaffold — index
  *
  * Declares the cascade-layer order and imports every layer of the scaffold.
- * Link this single file, or import the individual layers you need.
+ * Link this single file, or import tokens.css plus the layers you need.
  *
  * Layer order: reset, tokens, base, components, utilities.
  * Unlayered styles (including printer.css and your own CSS) always win.

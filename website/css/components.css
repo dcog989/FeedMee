@@ -1,21 +1,21 @@
 /* --------------------------------------------------------------------------
  * Components — opinionated, token-driven building blocks for a basic site:
- * site header + nav, hero, card grid, buttons, form group, and footer.
+ * site header + nav, hero, carousel, lightbox, and footer.
  *
  * These are plain classes in the `components` layer, so unlayered project
- * styles override them without !important. Every value is var(--token, ...).
+ * styles override them without !important. Every value is var(--token).
  */
 
 @layer components {
   /* Page rhythm — space stacked sections inside <main>
      ---------------------------------------------------------------- */
   main > section + section {
-    margin-block-start: clamp(var(--space-12, 3rem), 8vw, var(--space-20, 5rem));
+    margin-block-start: clamp(var(--space-12), 8vw, var(--space-20));
   }
 
   /* Offset in-page anchors so the sticky header never covers a target */
   :where([id]) {
-    scroll-margin-block-start: var(--space-16, 4rem);
+    scroll-margin-block-start: var(--space-16);
   }
 
   /* Site header & navigation
@@ -23,11 +23,11 @@
   .site-header {
     position: sticky;
     inset-block-start: 0;
-    z-index: var(--z-sticky, 100);
-    background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 88%, transparent);
+    z-index: var(--z-sticky);
+    background-color: color-mix(in oklab, var(--color-header-bg) 88%, transparent);
     backdrop-filter: blur(8px);
-    border-block-end: var(--border-width, 1px) solid var(--color-border, currentColor);
-    transition: background-color var(--duration-base, 250ms) var(--ease-out, ease);
+    border-block-end: var(--border-width) solid var(--color-border);
+    transition: background-color var(--duration-base) var(--ease-out);
   }
 
   .site-header__inner {
@@ -35,28 +35,28 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4, 1rem);
-    padding-block: var(--space-3, 0.75rem);
-    transition: padding-block var(--duration-base, 250ms) var(--ease-out, ease);
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    transition: padding-block var(--duration-base) var(--ease-out);
   }
 
   .site-header__end {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3, 0.75rem);
+    gap: var(--space-3);
   }
 
   .site-brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2, 0.5rem);
-    font-family: var(--font-mono, monospace);
-    font-size: var(--text-2xl, 1.75rem);
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xl);
     font-weight: 700;
-    color: var(--color-text, currentColor);
+    color: var(--color-text);
     text-decoration: none;
-    transition: font-size var(--duration-base, 250ms) var(--ease-out, ease);
+    transition: font-size var(--duration-base) var(--ease-out);
   }
 
   .site-brand__mark {
@@ -67,7 +67,7 @@
   .site-nav__list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1, 0.25rem);
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -75,32 +75,32 @@
 
   .site-nav__link {
     display: inline-block;
-    padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
-    border-radius: var(--radius-md, 0.5rem);
-    color: var(--color-text, currentColor);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
     text-decoration: none;
     transition:
-      background-color var(--duration-fast, 150ms) var(--ease-out, ease),
-      padding var(--duration-base, 250ms) var(--ease-out, ease),
-      font-size var(--duration-base, 250ms) var(--ease-out, ease);
+      background-color var(--duration-fast) var(--ease-out),
+      padding var(--duration-base) var(--ease-out),
+      font-size var(--duration-base) var(--ease-out);
   }
 
   .site-nav__link:hover {
-    background-color: var(--color-surface, transparent);
+    background-color: var(--color-surface);
   }
 
   /* Compact header — toggled by scroll direction (see index.html).
      The `--compact` modifier shrinks the bar while scrolling down. */
   .site-header--compact .site-header__inner {
-    padding-block: var(--space-1, 0.25rem);
+    padding-block: var(--space-1);
   }
 
   .site-header--compact {
-    background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 72%, transparent);
+    background-color: color-mix(in oklab, var(--color-header-bg) 72%, transparent);
   }
 
   .site-header--compact .site-brand {
-    font-size: var(--text-lg, 1.125rem);
+    font-size: var(--text-lg);
   }
 
   .site-header--compact .site-brand__mark {
@@ -109,8 +109,8 @@
   }
 
   .site-header--compact .site-nav__link {
-    padding-block: var(--space-1, 0.25rem);
-    font-size: var(--text-sm, 0.875rem);
+    padding-block: var(--space-1);
+    font-size: var(--text-sm);
   }
 
   /* Theme toggle — cycles system → light → dark; the active mode's icon shows.
@@ -122,18 +122,18 @@
     width: 2.25rem;
     height: 2.25rem;
     padding: 0;
-    color: var(--color-text, currentColor);
+    color: var(--color-text);
     background-color: transparent;
-    border: var(--border-width, 1px) solid transparent;
-    border-radius: var(--radius-md, 0.5rem);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition:
-      background-color var(--duration-fast, 150ms) var(--ease-out, ease),
-      border-color var(--duration-fast, 150ms) var(--ease-out, ease);
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .theme-toggle:hover {
-    background-color: var(--color-surface, #f5f6f7);
+    background-color: var(--color-surface);
   }
 
   .theme-toggle__icon {
@@ -151,165 +151,16 @@
   /* Hero
      ---------------------------------------------------------------- */
   .hero {
-    padding-block-start: var(--flow-space, 1.5rem);
+    padding-block-start: var(--flow-space);
   }
 
   .hero__title {
-    max-width: var(--measure-narrow, 24ch);
+    max-width: var(--measure-narrow);
   }
 
   .hero__lead {
-    color: var(--color-text-muted, currentColor);
-    font-size: var(--text-l, 1.25rem);
-  }
-
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3, 0.75rem);
-  }
-
-  /* Card grid
-     ---------------------------------------------------------------- */
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-    gap: var(--gutter, 2rem);
-    padding: 0;
-    list-style: none;
-  }
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3, 0.75rem);
-    padding: var(--space-6, 1.5rem);
-    background-color: var(--color-surface-raised, #fff);
-    border: var(--border-width, 1px) solid var(--color-border, currentColor);
-    border-radius: var(--radius-lg, 0.75rem);
-    box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 0.06));
-  }
-
-  /* The card's flex gap owns spacing; neutralise inherited flow margins. */
-  .card > * {
-    margin-block: 0;
-  }
-
-  .card__title {
-    margin: 0;
-    font-size: var(--text-xl, 1.25rem);
-  }
-
-  .card__body {
-    margin: 0;
-    color: var(--color-text-muted, currentColor);
-  }
-
-  .card__footer {
-    margin-block-start: auto;
-  }
-
-  /* Buttons
-     ---------------------------------------------------------------- */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2, 0.5rem);
-    padding: 0.5em 1em;
-    font: inherit;
-    font-weight: 600;
-    line-height: var(--leading-tight, 1.25);
-    text-align: center;
-    text-decoration: none;
-    border: var(--border-width, 1px) solid transparent;
-    border-radius: var(--radius-md, 0.5rem);
-    cursor: pointer;
-    transition:
-      background-color var(--duration-fast, 150ms) var(--ease-out, ease),
-      border-color var(--duration-fast, 150ms) var(--ease-out, ease),
-      color var(--duration-fast, 150ms) var(--ease-out, ease);
-  }
-
-  .btn--primary {
-    background-color: var(--color-accent, #7f1734);
-    border-color: var(--color-accent, #7f1734);
-    color: var(--color-accent-contrast, #fff);
-  }
-
-  .btn--primary:hover {
-    background-color: var(--color-accent-hover, #8b2e48);
-    border-color: var(--color-accent-hover, #8b2e48);
-  }
-
-  .btn--secondary {
-    background-color: var(--color-surface, #f5f6f7);
-    border-color: var(--color-border, currentColor);
-    color: var(--color-text, currentColor);
-  }
-
-  .btn--secondary:hover {
-    background-color: var(--color-surface-raised, #fff);
-  }
-
-  .btn--ghost {
-    background-color: transparent;
-    border-color: transparent;
-    color: var(--color-text, currentColor);
-  }
-
-  .btn--ghost:hover {
-    background-color: var(--color-surface, #f5f6f7);
-  }
-
-  .btn--danger {
-    background-color: var(--color-danger, #b91c1c);
-    border-color: var(--color-danger, #b91c1c);
-    color: var(--color-danger-contrast, #fff);
-  }
-
-  .btn--sm {
-    padding: 0.25em 0.75em;
-    font-size: var(--text-sm, 0.875rem);
-  }
-
-  .btn--lg {
-    padding: 0.75em 1.5em;
-    font-size: var(--text-lg, 1.125rem);
-  }
-
-  .btn:disabled,
-  .btn[aria-disabled="true"] {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  /* Form group
-     ---------------------------------------------------------------- */
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2, 0.5rem);
-  }
-
-  /* The flex gap owns spacing inside a group; neutralise inherited flow margins. */
-  .form-group > * {
-    margin-block: 0;
-  }
-
-  .form-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4, 1rem);
-  }
-
-  .form-label {
-    font-weight: 600;
-  }
-
-  .form-hint {
-    color: var(--color-text-muted, currentColor);
-    font-size: var(--text-sm, 0.875rem);
+    color: var(--color-text-muted);
+    font-size: var(--text-xl);
   }
 
   /* Carousel — centered slides with edge fades and hover-revealed controls
@@ -325,11 +176,11 @@
 
   .carousel__track {
     display: flex;
-    gap: var(--space-4, 1rem);
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
-    transition: transform var(--duration-slow, 400ms) var(--ease-out, ease);
+    transition: transform var(--duration-slow) var(--ease-out);
     will-change: transform;
   }
 
@@ -339,13 +190,13 @@
 
   /* Dim and desaturate off-slides so the active (centered) image is the focus. */
   .carousel__slide {
-    flex: 0 0 var(--carousel-slide-size, 78%);
+    flex: 0 0 var(--carousel-slide-size);
     margin: 0;
     opacity: 0.5;
     filter: grayscale(1);
     transition:
-      opacity var(--duration-base, 250ms) var(--ease-out, ease),
-      filter var(--duration-base, 250ms) var(--ease-out, ease);
+      opacity var(--duration-base) var(--ease-out),
+      filter var(--duration-base) var(--ease-out);
   }
 
   .carousel__slide.is-active {
@@ -358,42 +209,8 @@
     display: block;
     width: 100%;
     height: auto;
-    border-radius: var(--radius-lg, 0.75rem);
-    box-shadow: var(--shadow-md, 0 4px 12px rgb(0 0 0 / 0.08));
-  }
-
-  /* Placeholder artwork — theme-aware via light-dark(), so each slide shifts to
-     deeper tones with the page's color scheme. Inline SVG is required because
-     light-dark()/custom properties do not reach an SVG loaded through <img>. */
-  .slide-art__label {
-    fill: var(--art-label);
-    font-family: var(--font-sans, sans-serif);
-    font-size: 40px;
-    font-weight: 600;
-  }
-
-  .slide-art--sun {
-    --art-start: light-dark(#ffb347, #5c2f00);
-    --art-end: light-dark(#e52e71, #5c1230);
-    --art-accent: light-dark(#fff3c4, #8a7448);
-    --art-shade: light-dark(#1a1020, #05080c);
-    --art-label: light-dark(#fff7ed, #f0e6d8);
-  }
-
-  .slide-art--ocean {
-    --art-start: light-dark(#00c6ff, #003a5c);
-    --art-end: light-dark(#0072ff, #001f4d);
-    --art-accent: light-dark(#e0f7ff, #6b7f8c);
-    --art-shade: light-dark(#003c8a, #00101f);
-    --art-label: light-dark(#eaf6ff, #cfe3ef);
-  }
-
-  .slide-art--forest {
-    --art-start: light-dark(#a8ff78, #1f5c2e);
-    --art-end: light-dark(#11998e, #0a3d35);
-    --art-accent: light-dark(#fffde7, #6b6a4a);
-    --art-shade: light-dark(#064e3b, #02170f);
-    --art-label: light-dark(#f0fff4, #d6ece0);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
   }
 
   .carousel__controls {
@@ -402,7 +219,7 @@
     inset-inline: 0;
     z-index: 2;
     pointer-events: none;
-    transition: opacity var(--duration-base, 250ms) var(--ease-out, ease);
+    transition: opacity var(--duration-base) var(--ease-out);
   }
 
   .carousel__control {
@@ -412,40 +229,40 @@
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    color: var(--color-text, currentColor);
-    background-color: color-mix(in oklab, var(--color-bg, #fff) 80%, transparent);
-    border: var(--border-width, 1px) solid var(--color-border, currentColor);
-    border-radius: var(--radius-full, 9999px);
-    box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 0.06));
+    color: var(--color-text);
+    background-color: color-mix(in oklab, var(--color-bg) 80%, transparent);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-sm);
     backdrop-filter: blur(8px);
     cursor: pointer;
     pointer-events: auto;
     transition:
-      background-color var(--duration-fast, 150ms) var(--ease-out, ease),
-      border-color var(--duration-fast, 150ms) var(--ease-out, ease);
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .carousel__control:hover {
-    background-color: var(--color-surface-raised, #fff);
+    background-color: var(--color-surface-raised);
   }
 
   .carousel__control--prev {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-start: var(--space-4, 1rem);
+    inset-inline-start: var(--space-4);
     transform: translateY(-50%);
   }
 
   .carousel__control--next {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: var(--space-4, 1rem);
+    inset-inline-end: var(--space-4);
     transform: translateY(-50%);
   }
 
   .carousel__toggle {
     position: absolute;
-    inset-block-end: var(--space-4, 1rem);
+    inset-block-end: var(--space-4);
     inset-inline-start: 50%;
     transform: translateX(-50%);
   }
@@ -480,7 +297,7 @@
      ---------------------------------------------------------------- */
   .screenshot__link {
     display: block;
-    border-radius: var(--radius-lg, 0.75rem);
+    border-radius: var(--radius-lg);
     cursor: zoom-in;
   }
 
@@ -489,7 +306,7 @@
     max-height: 92vh;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-lg, 0.75rem);
+    border-radius: var(--radius-lg);
     background: transparent;
     overflow: visible;
   }
@@ -513,49 +330,49 @@
     height: auto;
     max-width: 96vw;
     max-height: 92vh;
-    border-radius: var(--radius-lg, 0.75rem);
-    box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / 0.12));
-    background-color: var(--color-bg, #fff);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    background-color: var(--color-bg);
   }
 
   .lightbox__close {
     position: absolute;
-    inset-block-start: var(--space-3, 0.75rem);
-    inset-inline-end: var(--space-3, 0.75rem);
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
     padding: 0;
-    color: var(--color-text, currentColor);
-    background-color: color-mix(in oklab, var(--color-bg, #fff) 85%, transparent);
-    border: var(--border-width, 1px) solid var(--color-border, currentColor);
-    border-radius: var(--radius-full, 9999px);
+    color: var(--color-text);
+    background-color: color-mix(in oklab, var(--color-bg) 85%, transparent);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-full);
     backdrop-filter: blur(8px);
     cursor: pointer;
   }
 
   .lightbox__close:hover {
-    background-color: var(--color-surface-raised, #fff);
+    background-color: var(--color-surface-raised);
   }
 
   /* Footer
      ---------------------------------------------------------------- */
   .site-footer {
-    margin-block-start: var(--space-20, 5rem);
-    padding-block: var(--space-8, 2rem);
-    background-color: var(--color-surface, #f5f6f7);
-    border-block-start: var(--border-width, 1px) solid var(--color-border, currentColor);
-    color: var(--color-text-muted, currentColor);
-    font-size: var(--text-sm, 0.875rem);
+    margin-block-start: var(--space-20);
+    padding-block: var(--space-8);
+    background-color: var(--color-surface);
+    border-block-start: var(--border-width) solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
   }
 
   .site-footer__inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4, 1rem);
+    gap: var(--space-4);
   }
 
   .site-footer__inner p {
@@ -569,10 +386,10 @@
   .site-footer__github {
     display: inline-flex;
     vertical-align: middle;
-    color: var(--color-text-muted, inherit);
+    color: var(--color-text-muted);
   }
 
   .site-footer__github:hover {
-    color: var(--color-accent, inherit);
+    color: var(--color-accent);
   }
 }

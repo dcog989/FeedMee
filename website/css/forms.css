@@ -6,23 +6,23 @@
 
 @layer base {
   :root {
-    accent-color: var(--color-accent, #7f1734);
+    accent-color: var(--color-accent);
   }
 
   /* Text entry fields (checkbox and radio are excluded so their native
      widgets are not crushed by the padding/border box) */
   :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea, optgroup) {
-    background-color: var(--color-surface, #fff);
-    border: var(--border-width, 1px) solid var(--color-border, currentColor);
-    border-radius: var(--radius-sm, 0.25rem);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
     padding: 0.375em 0.625em;
   }
 
   /* Buttons */
   :where(button, input[type="button"], input[type="submit"], input[type="reset"]) {
-    background-color: var(--color-surface, #f5f6f7);
-    border: var(--border-width, 1px) solid var(--color-border, currentColor);
-    border-radius: var(--radius-sm, 0.25rem);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
     padding: 0.375em 0.75em;
   }
 
@@ -76,7 +76,7 @@
 
   /* Placeholders stay muted and fully opaque */
   ::placeholder {
-    color: var(--color-text-muted, #727c83);
+    color: var(--color-text-muted);
     opacity: 1;
   }
 
@@ -85,23 +85,23 @@
   input[type="file"]::file-selector-button {
     margin-inline-end: 0.5em;
     padding: 0.375em 0.75em;
-    color: var(--color-text, currentColor);
-    background-color: var(--color-surface, #f5f6f7);
-    border: var(--border-width, 1px) solid var(--color-border, currentColor);
-    border-radius: var(--radius-sm, 0.25rem);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
     cursor: pointer;
   }
 
   input[type="file"]::file-selector-button:hover {
-    background-color: var(--color-surface-raised, #fff);
+    background-color: var(--color-surface-raised);
   }
 
   /* Fieldset & legend */
   :where(fieldset) {
-    border: var(--border-width, 1px) solid var(--color-border, currentColor);
-    border-radius: var(--radius-sm, 0.25rem);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
     margin: 0;
-    padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+    padding: var(--space-3) var(--space-4);
   }
 
   :where(legend) {
@@ -114,6 +114,6 @@
   :where(label:has(> input[type="checkbox"], > input[type="radio"])) {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2, 0.5rem);
+    gap: var(--space-2);
   }
 }
