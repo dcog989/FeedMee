@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="FeedMee is a fast, minimal desktop RSS and Atom feed reader with a clean UI.">
+    <meta name="theme-color" content="#f8fbf8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#171c18" media="(prefers-color-scheme: dark)">
+    <title>FeedMee</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link rel="icon" type="image/png" sizes="48x48" href="/logo-48.png">
+    <script>
+    try {
+      const storedTheme = window.localStorage.getItem("theme");
+      if (storedTheme === "light" || storedTheme === "dark") {
+        document.documentElement.dataset.theme = storedTheme;
+      }
+    } catch {
+      delete document.documentElement.dataset.theme;
+    }
+    </script>
+    <style>
+    @layer reset, tokens, base, components, utilities;
+    </style>
+    <link rel="stylesheet" href="css/normalizer.css">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/media.css">
+    <link rel="stylesheet" href="css/typography.css">
+    <link rel="stylesheet" href="css/a11y.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/utilities.css">
+    <link rel="stylesheet" href="css/printer.css" media="print">
+    <style>
+    /* Only what the scaffold cannot know: the brand mark it has no markup for,
+       badge images, which its reset makes block-level, and the single
+       screenshot layout. */
+    .site-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono, monospace);
+      font-size: var(--text-2xl, 1.75rem);
+    }
+
+    .site-brand__mark {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .site-header--compact .site-brand {
+      font-size: var(--text-lg, 1.125rem);
+    }
+
+    .site-header--compact .site-brand__mark {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    main p img {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .carousel--single .carousel__track {
+      justify-content: center;
+    }
+
+    /* The scaffold tints the bar from the page colour, which makes them the
+       same tone; the header sits a step darker but stays translucent. */
+    .site-header {
+      background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 88%, transparent);
+    }
+
+    /* Scrolling down thins the bar further, so more of the page shows through. */
+    .site-header--compact {
+      background-color: color-mix(in oklab, var(--color-header-bg, var(--color-surface)) 72%, transparent);
+    }
+
+    .site-footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4, 1rem);
+    }
+
+    .site-footer__inner p {
+      margin: 0;
+    }
+
+    .site-footer__inner > p:first-child {
+      margin-inline-end: auto;
+    }
+
+    .site-footer__github {
+      display: inline-flex;
+      vertical-align: middle;
+      color: var(--color-text-muted, inherit);
+    }
+
+    .site-footer__github:hover {
+      color: var(--color-accent, inherit);
+    }
+
+    /* Links use the split-complement accent hue. */
+    main :where(a) {
+      color: var(--color-link, inherit);
+    }
+
+    /* Titles use the accent colour directly. */
+    :where(h1, h2, h3, h4, h5, h6) {
+      color: var(--color-accent, inherit);
+    }
+    </style>
+  </head>
+  <body>
+    <a class="visually-hidden-focusable" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="site-brand" href="#main"
+          ><img class="site-brand__mark" src="logo.svg" width="40" height="40" alt="">FeedMee</a
+        >
+        <div class="site-header__end">
+          <nav class="site-nav" aria-label="Main">
+            <ul class="site-nav__list">
+              <li><a class="site-nav__link" href="#features">Features</a></li>
+              <li>
+                <a class="site-nav__link" href="https://github.com/dcog989/FeedMee/releases/latest">Download</a>
+              </li>
+              <li><a class="site-nav__link" href="#install">Install</a></li>
+              <li><a class="site-nav__link" href="#development">Development</a></li>
+              <li>
+                <a class="site-nav__link site-nav__link--icon" href="https://github.com/dcog989/FeedMee" rel="noopener">
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="20"
+                    height="20"
+                    aria-hidden="true"
+                    focusable="false"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                    />
+                  </svg>
+                  <span class="visually-hidden">GitHub</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <button class="theme-toggle" id="theme-toggle" type="button" data-mode="system" aria-label="Color theme">
+            <svg
+              class="theme-toggle__icon theme-toggle__icon--system"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <svg
+              class="theme-toggle__icon theme-toggle__icon--light"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg
+              class="theme-toggle__icon theme-toggle__icon--dark"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container flow">
+      <!--README-->
+    </main>
+
+    <footer class="site-footer no-print">
+      <div class="container site-footer__inner">
+        <p>FeedMee — a fast, native RSS and Atom feed reader built with Rust and Tauri.</p>
+        <p>© Copyright since 2025</p>
+        <a class="site-footer__github" href="https://github.com/dcog989/FeedMee" rel="noopener">
+          <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false" fill="currentColor">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+          <span class="visually-hidden">GitHub</span>
+        </a>
+      </div>
+    </footer>
+
+    <script>
+    // Compact the site header while scrolling down; restore it on scroll up.
+    const header = document.querySelector(".site-header");
+    if (header) {
+      const COMPACT_CLASS = "site-header--compact";
+      const TOP_THRESHOLD = 8;
+      let lastY = window.scrollY;
+      let ticking = false;
+
+      const updateHeader = () => {
+        const y = window.scrollY;
+        if (y <= TOP_THRESHOLD || y < lastY) {
+          header.classList.remove(COMPACT_CLASS);
+        } else if (y > lastY) {
+          header.classList.add(COMPACT_CLASS);
+        }
+        lastY = y;
+        ticking = false;
+      };
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (ticking) return;
+          ticking = true;
+          window.requestAnimationFrame(updateHeader);
+        },
+        { passive: true },
+      );
+    }
+
+    // Theme toggle — cycles system → light → dark and persists the choice.
+    const THEME_KEY = "theme";
+    const THEME_ORDER = ["system", "light", "dark"];
+    const THEME_LABELS = { system: "System", light: "Light", dark: "Dark" };
+    const themeToggle = document.getElementById("theme-toggle");
+    const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const readStoredTheme = () => {
+      try {
+        const stored = window.localStorage.getItem(THEME_KEY);
+        return stored === "light" || stored === "dark" ? stored : "system";
+      } catch {
+        return "system";
+      }
+    };
+
+    const persistTheme = (theme) => {
+      try {
+        window.localStorage.setItem(THEME_KEY, theme);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    // Keep the browser/OS chrome color in step with the resolved background.
+    const syncThemeColor = () => {
+      const backgroundColor = getComputedStyle(document.body).backgroundColor;
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+        meta.removeAttribute("media");
+        meta.setAttribute("content", backgroundColor);
+      }
+    };
+
+    const nextTheme = (theme) => THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length];
+
+    const applyTheme = (theme) => {
+      if (theme === "light" || theme === "dark") {
+        document.documentElement.dataset.theme = theme;
+      } else {
+        delete document.documentElement.dataset.theme;
+      }
+      if (themeToggle) {
+        const hint = `Click to apply ${THEME_LABELS[nextTheme(theme)]} theme.`;
+        themeToggle.dataset.mode = theme;
+        themeToggle.title = hint;
+        themeToggle.setAttribute("aria-label", hint);
+      }
+      syncThemeColor();
+    };
+
+    applyTheme(readStoredTheme());
+
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        const next = nextTheme(document.documentElement.dataset.theme || "system");
+        applyTheme(next);
+        persistTheme(next);
+      });
+    }
+
+    darkScheme.addEventListener("change", () => {
+      if (!document.documentElement.dataset.theme) syncThemeColor();
+    });
+
+    // Center-focused carousel with autoplay and manual controls.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const AUTOPLAY_INTERVAL = 5000;
+
+    document.querySelectorAll("[data-carousel]").forEach((carousel) => {
+      const viewport = carousel.querySelector(".carousel__viewport");
+      const track = carousel.querySelector(".carousel__track");
+      const slides = Array.from(carousel.querySelectorAll(".carousel__slide"));
+      const toggle = carousel.querySelector("[data-carousel-toggle]");
+      let index = 0;
+      let timer = null;
+
+      // Respect the user's motion preference by starting paused.
+      let userPaused = reduceMotion.matches;
+
+      const render = () => {
+        const active = slides[index];
+        if (!active) return;
+        const offset = active.offsetLeft - (viewport.clientWidth - active.offsetWidth) / 2;
+        track.style.transform = `translateX(${-offset}px)`;
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("is-active", i === index);
+          if (i === index) {
+            slide.removeAttribute("aria-hidden");
+          } else {
+            slide.setAttribute("aria-hidden", "true");
+          }
+        });
+      };
+
+      const goTo = (next) => {
+        index = (next + slides.length) % slides.length;
+        render();
+      };
+
+      const stop = () => {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      };
+
+      const start = () => {
+        stop();
+        if (userPaused || slides.length < 2) return;
+        timer = window.setInterval(() => goTo(index + 1), AUTOPLAY_INTERVAL);
+      };
+
+      const syncToggle = () => {
+        carousel.classList.toggle("is-paused", userPaused);
+        toggle.setAttribute("aria-label", userPaused ? "Play slideshow" : "Pause slideshow");
+      };
+
+      carousel.querySelector("[data-carousel-prev]").addEventListener("click", () => {
+        goTo(index - 1);
+        start();
+      });
+
+      carousel.querySelector("[data-carousel-next]").addEventListener("click", () => {
+        goTo(index + 1);
+        start();
+      });
+
+      toggle.addEventListener("click", () => {
+        userPaused = !userPaused;
+        syncToggle();
+        if (userPaused) {
+          stop();
+        } else {
+          start();
+        }
+      });
+
+      // Pause while the pointer or keyboard focus is inside the carousel.
+      carousel.addEventListener("pointerenter", stop);
+      carousel.addEventListener("pointerleave", start);
+      carousel.addEventListener("focusin", stop);
+      carousel.addEventListener("focusout", start);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stop();
+        } else {
+          start();
+        }
+      });
+
+      reduceMotion.addEventListener("change", (event) => {
+        userPaused = event.matches;
+        syncToggle();
+        start();
+      });
+
+      window.addEventListener("resize", render);
+
+      syncToggle();
+      render();
+      start();
+    });
+    </script>
+  </body>
+</html>

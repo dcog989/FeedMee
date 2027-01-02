@@ -4,6 +4,8 @@
 
 .assets/
 
+website/public/assets/
+
 # scaffold:begin
 # ---------------------------------------------------------------------
 # Generic

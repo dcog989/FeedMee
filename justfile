@@ -65,7 +65,7 @@ check-types:
 #----------------------------------------------------------------------
 # Remove build artifacts and dependencies.
 clean:
-    rm -rf .svelte-kit build coverage .pkg node_modules src-tauri/gen src-tauri/target
+    rm -rf .svelte-kit build coverage .pkg node_modules src-tauri/gen src-tauri/target website/dist website/public/assets
 
 #----------------------------------------------------------------------
 # Verify a commit message file, as the commit-msg hook passes it.
@@ -213,6 +213,16 @@ update:
     bun update --latest
     cargo upgrade --manifest-path src-tauri/Cargo.toml
     cargo update --manifest-path src-tauri/Cargo.toml --verbose
+
+#----------------------------------------------------------------------
+# Website dev server (HMR).
+website:
+    bun run website
+
+#----------------------------------------------------------------------
+# Static website into website/dist.
+website-build:
+    bunx --bun vite build --config website/vite.config.js
 
 #----------------------------------------------------------------------
 # Lint workflows with actionlint and zizmor (auditor persona).

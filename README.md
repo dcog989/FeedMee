@@ -82,6 +82,7 @@ just test           # Vitest + cargo test
 just run            # Starts the Vite dev server and Tauri with HMR.
 just package        # Build via makepkg (Arch / CachyOS)
 just install        # Install the built package (sudo)
+just website        # Start website dev server (HMR) @ http://localhost:5173/
 ```
 
 Dependencies: Bun, Rust (edition 2024, 1.85+).
