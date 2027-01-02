@@ -17,6 +17,10 @@ pre-commit:
 pre-push:
   parallel: true
   commands:
+    # git revert bypasses the commit-msg hook.
+    commits:
+      run: just commits origin/main..HEAD
+
     # `just check` already runs the whole test suite.
     full-check:
       run: just check
