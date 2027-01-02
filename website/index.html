@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#f8fbf8" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#171c18" media="(prefers-color-scheme: dark)">
     <title>FeedMee</title>
-    <link rel="icon" type="image/svg+xml" href="../assets/feedmee.svg">
+    <link rel="icon" type="image/svg+xml">
     <script>
     try {
       const storedTheme = window.localStorage.getItem("theme");
@@ -29,7 +29,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="site-brand" href="#main"
-          ><img class="site-brand__mark" src="../assets/feedmee.svg" width="40" height="40" alt="">FeedMee</a
+          ><img class="site-brand__mark" width="40" height="40" alt="">FeedMee</a
         >
         <div class="site-header__end">
           <nav class="site-nav" aria-label="Main">
@@ -159,6 +159,13 @@
         </button>
       </div>
     </dialog>
+
+    <script type="module">
+    import logoUrl from "../assets/feedmee.svg?url";
+
+    document.querySelector(".site-brand__mark")?.setAttribute("src", logoUrl);
+    document.querySelector('link[rel="icon"]')?.setAttribute("href", logoUrl);
+    </script>
 
     <script>
     // Compact the site header while scrolling down; restore it on scroll up.
