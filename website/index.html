@@ -27,9 +27,7 @@
 
     <header class="site-header">
       <div class="container site-header__inner">
-        <a class="site-brand" href="#main"
-          ><img class="site-brand__mark" width="40" height="40" alt="">FeedMee</a
-        >
+        <a class="site-brand" href="#main"><img class="site-brand__mark" width="40" height="40" alt="">FeedMee</a>
         <div class="site-header__end">
           <nav class="site-nav" aria-label="Main">
             <ul class="site-nav__list">
@@ -285,6 +283,33 @@
         lightboxImage.removeAttribute("src");
       });
     }
+
+    // Code blocks — copy the fenced example from its toolbar button.
+    const copyTimers = new WeakMap();
+    document.addEventListener("click", async (event) => {
+      const button = event.target instanceof Element ? event.target.closest("[data-copy-code]") : null;
+      if (!button) return;
+      const code = button.closest(".code-block")?.querySelector("pre code");
+      if (!code || !navigator.clipboard) return;
+      const tooltip = button.getAttribute("aria-label") ?? "";
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? "");
+        copied = true;
+      } catch {}
+      button.classList.toggle("is-copied", copied);
+      button.setAttribute("title", copied ? "Copied!" : "Copy failed");
+      button.setAttribute("aria-label", copied ? "Copied!" : "Copy failed");
+      window.clearTimeout(copyTimers.get(button));
+      copyTimers.set(
+        button,
+        window.setTimeout(() => {
+          button.classList.remove("is-copied");
+          button.setAttribute("title", tooltip);
+          button.setAttribute("aria-label", tooltip);
+        }, 1500),
+      );
+    });
 
     // Center-focused carousel with autoplay and manual controls.
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

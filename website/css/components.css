@@ -293,6 +293,52 @@
     }
   }
 
+  /* Code blocks — language label and copy button on fenced examples.
+     ---------------------------------------------------------------- */
+  .code-block {
+    position: relative;
+  }
+
+  .code-block__tools {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .code-block__copy {
+    display: inline-flex;
+    padding: var(--space-1);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .code-block__copy:hover {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+
+  .code-block__icon--check,
+  .code-block__copy.is-copied .code-block__icon--copy {
+    display: none;
+  }
+
+  .code-block__copy.is-copied .code-block__icon--check {
+    display: block;
+  }
+
+  .code-block pre {
+    padding-inline-end: calc(var(--space-20) + var(--space-4));
+  }
+
   /* Screenshot link and lightbox
      ---------------------------------------------------------------- */
   .screenshot__link {

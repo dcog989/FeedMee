@@ -89,6 +89,34 @@ function headingIds(html) {
   });
 }
 
+/** Fenced code blocks get a header with the language label and a copy button. */
+function codeBlocks(html) {
+  return html.replace(
+    /<pre><code(?: class="language-([^"]+)")?>([\s\S]*?)<\/code><\/pre>/g,
+    (_match, language, code) => {
+      const rawLanguage = language || "text";
+      const label = rawLanguage.charAt(0).toUpperCase() + rawLanguage.slice(1);
+      const labelAttr = escapeHtml(label);
+      const languageClass = language ? ` class="language-${escapeHtml(rawLanguage)}"` : "";
+      return `<div class="code-block">
+      <div class="code-block__tools">
+        <span class="code-block__language">${labelAttr}</span>
+        <button class="code-block__copy" type="button" data-copy-code title="Copy ${labelAttr} to clipboard" aria-label="Copy ${labelAttr} to clipboard">
+          <svg class="code-block__icon code-block__icon--copy" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+          </svg>
+          <svg class="code-block__icon code-block__icon--check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M20 6 9 17l-5-5"></path>
+          </svg>
+        </button>
+      </div>
+      <pre><code${languageClass}>${code}</code></pre>
+    </div>`;
+    },
+  );
+}
+
 /** The opening heading and tagline take the scaffold's hero typography. */
 function hero(html) {
   return html
@@ -207,7 +235,7 @@ export function renderReadme() {
     shot.height = height;
   }
 
-  const html = hero(headingIds(repoLinks(marked.parse(markdown, { gfm: true, async: false }))));
+  const html = hero(codeBlocks(headingIds(repoLinks(marked.parse(markdown, { gfm: true, async: false })))));
   return html.replace("<!--SCREENSHOTS-->", carousel(screenshots));
 }
 
