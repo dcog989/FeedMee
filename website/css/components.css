@@ -20,6 +20,12 @@
 
   /* Site header & navigation
      ---------------------------------------------------------------- */
+  /* The compact header changes document height; disable scroll anchoring so
+     Chrome does not adjust scrollY and retrigger the scroll-direction check. */
+  html {
+    overflow-anchor: none;
+  }
+
   .site-header {
     position: sticky;
     inset-block-start: 0;
