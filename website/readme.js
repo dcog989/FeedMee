@@ -17,15 +17,26 @@ const REPO_ASSET = /!\[([^\]]*)\]\((?:assets|static)\/([^)]+)\)/g;
 const IMAGE_REF = String.raw`!\[[^\]]*\]\((?:assets|static)\/[^)]+\)`;
 const SCREENSHOT_LINE = new RegExp(`^(?:\\s*${IMAGE_REF})+\\s*$`, "m");
 // Slides are at most 44rem (704 px) wide, so 1440 px covers 2x displays.
-const SLIDE_WIDTHS = [480, 960, 1440];
-// Mirrors --carousel-slide-size (min(78%, 44rem)) and the 2rem max gutter in tokens.css.
+// Larger steps are closer together so the next size up stays near the slot width.
+const SLIDE_WIDTHS = [400, 480, 600, 720, 840, 960, 1040, 1120, 1200, 1320, 1440];
+// Mirrors --carousel-slide-size (min(78%, 44rem)), --gutter
+// (clamp(1rem, 4vw, 2rem)) and .container's width in tokens.css/utilities.css.
 const SLIDE_MAX_REM = 44;
 const SLIDE_RATIO = 78;
+const GUTTER_MIN_REM = 1;
 const GUTTER_MAX_REM = 2;
+const GUTTER_VW = 4;
 const ROOT_FONT_SIZE = 16;
 const SLIDE_BREAKPOINT_PX =
   Math.ceil(((SLIDE_MAX_REM / (SLIDE_RATIO / 100) + GUTTER_MAX_REM * 2) * ROOT_FONT_SIZE) / 8) * 8;
-const SLIDE_SIZES = `(min-width: ${SLIDE_BREAKPOINT_PX}px) ${SLIDE_MAX_REM}rem, ${SLIDE_RATIO}vw`;
+const GUTTER_MIN_BREAKPOINT_PX = (GUTTER_MIN_REM / (GUTTER_VW / 100)) * ROOT_FONT_SIZE;
+const GUTTER_MAX_BREAKPOINT_PX = (GUTTER_MAX_REM / (GUTTER_VW / 100)) * ROOT_FONT_SIZE;
+const SLIDE_SIZES = [
+  `(min-width: ${SLIDE_BREAKPOINT_PX}px) ${SLIDE_MAX_REM}rem`,
+  `(min-width: ${GUTTER_MAX_BREAKPOINT_PX}px) calc(${SLIDE_RATIO}vw - ${(GUTTER_MAX_REM * 2 * SLIDE_RATIO) / 100}rem)`,
+  `(min-width: ${GUTTER_MIN_BREAKPOINT_PX}px) ${(SLIDE_RATIO * (100 - GUTTER_VW * 2)) / 100}vw`,
+  `calc(${SLIDE_RATIO}vw - ${(GUTTER_MIN_REM * 2 * SLIDE_RATIO) / 100}rem)`,
+].join(", ");
 
 /** ImageMagick is a build tool, not a package dependency; without it the
  *  original file is served and only the responsive variants are skipped. */
